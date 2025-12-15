@@ -1,15 +1,3 @@
-# Don't Remove Credit @CodeFlix_Bots, @rohit_1888
-# Ask Doubt on telegram @CodeflixSupport
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
-#
-
 import asyncio
 import os
 import random
@@ -24,8 +12,6 @@ from config import *
 from helper_func import *
 from database.database import *
 
-
-
 # Commands for adding admins by owner
 @Bot.on_message(filters.command('add_admin') & filters.private & filters.user(OWNER_ID))
 async def add_admins(client: Client, message: Message):
@@ -34,7 +20,7 @@ async def add_admins(client: Client, message: Message):
     admin_ids = await db.get_all_admins()
     admins = message.text.split()[1:]
 
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close")]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]])
 
     if not admins:
         return await pro.edit(
@@ -51,19 +37,19 @@ async def add_admins(client: Client, message: Message):
         try:
             id = int(id)
         except:
-            admin_list += f"<blockquote><b>Invalid ID: <code>{id}</code></b></blockquote>\n"
+            admin_list += f"<b>Invalid ID: <code>{id}</code></b>\n"
             continue
 
         if id in admin_ids:
-            admin_list += f"<blockquote><b>ID <code>{id}</code> already exists.</b></blockquote>\n"
+            admin_list += f"<b>ID <code>{id}</code> already exists.</b>\n"
             continue
 
         id = str(id)
         if id.isdigit() and len(id) == 10:
-            admin_list += f"<b><blockquote>(ID: <code>{id}</code>) added.</blockquote></b>\n"
+            admin_list += f"<b>(ID: <code>{id}</code>) added.</b>\n"
             check += 1
         else:
-            admin_list += f"<blockquote><b>Invalid ID: <code>{id}</code></b></blockquote>\n"
+            admin_list += f"<b>Invalid ID: <code>{id}</code></b>\n"
 
     if check == len(admins):
         for id in admins:
@@ -76,26 +62,13 @@ async def add_admins(client: Client, message: Message):
             reply_markup=reply_markup
         )
 
-
-# Don't Remove Credit @CodeFlix_Bots, @rohit_1888
-# Ask Doubt on telegram @CodeflixSupport
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
-#
-
 @Bot.on_message(filters.command('deladmin') & filters.private & filters.user(OWNER_ID))
 async def delete_admins(client: Client, message: Message):
     pro = await message.reply("<b><i>ᴘʟᴇᴀsᴇ ᴡᴀɪᴛ..</i></b>", quote=True)
     admin_ids = await db.get_all_admins()
     admins = message.text.split()[1:]
 
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close")]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]])
 
     if not admins:
         return await pro.edit(
@@ -110,10 +83,10 @@ async def delete_admins(client: Client, message: Message):
         if admin_ids:
             for id in admin_ids:
                 await db.del_admin(id)
-            ids = "\n".join(f"<blockquote><code>{admin}</code> ✅</blockquote>" for admin in admin_ids)
+            ids = "\n".join(f"<code>{admin}</code> ✅" for admin in admin_ids)
             return await pro.edit(f"<b>⛔️ All admin IDs have been removed:</b>\n{ids}", reply_markup=reply_markup)
         else:
-            return await pro.edit("<b><blockquote>No admin IDs to remove.</blockquote></b>", reply_markup=reply_markup)
+            return await pro.edit("<b>No admin IDs to remove.</b>", reply_markup=reply_markup)
 
     if admin_ids:
         passed = ''
@@ -121,19 +94,18 @@ async def delete_admins(client: Client, message: Message):
             try:
                 id = int(admin_id)
             except:
-                passed += f"<blockquote><b>Invalid ID: <code>{admin_id}</code></b></blockquote>\n"
+                passed += f"<b>Invalid ID: <code>{admin_id}</code></b>\n"
                 continue
 
             if id in admin_ids:
                 await db.del_admin(id)
-                passed += f"<blockquote><code>{id}</code> ✅ Removed</blockquote>\n"
+                passed += f"<code>{id}</code> ✅ Removed\n"
             else:
-                passed += f"<blockquote><b>ID <code>{id}</code> not found in admin list.</b></blockquote>\n"
+                passed += f"<b>ID <code>{id}</code> not found in admin list.</b>\n"
 
         await pro.edit(f"<b>⛔️ Admin removal result:</b>\n\n{passed}", reply_markup=reply_markup)
     else:
-        await pro.edit("<b><blockquote>No admin IDs available to delete.</blockquote></b>", reply_markup=reply_markup)
-
+        await pro.edit("<b>No admin IDs available to delete.</b>", reply_markup=reply_markup)
 
 @Bot.on_message(filters.command('admins') & filters.private & admin)
 async def get_admins(client: Client, message: Message):
@@ -141,21 +113,9 @@ async def get_admins(client: Client, message: Message):
     admin_ids = await db.get_all_admins()
 
     if not admin_ids:
-        admin_list = "<b><blockquote>❌ No admins found.</blockquote></b>"
+        admin_list = "<b>❌ No admins found.</b>"
     else:
-        admin_list = "\n".join(f"<b><blockquote>ID: <code>{id}</code></blockquote></b>" for id in admin_ids)
+        admin_list = "\n".join(f"<b>ID: <code>{id}</code></b>" for id in admin_ids)
 
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close")]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]])
     await pro.edit(f"<b>⚡ Current Admin List:</b>\n\n{admin_list}", reply_markup=reply_markup)
-
-# Don't Remove Credit @CodeFlix_Bots, @rohit_1888
-# Ask Doubt on telegram @CodeflixSupport
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
-#
