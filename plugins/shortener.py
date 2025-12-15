@@ -1,5 +1,5 @@
 from pyrogram import Client, filters
-from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton, InputMediaPhoto
+from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from pyrogram.errors.pyromod import ListenerTimeout
 from config import OWNER_ID
 from database.database import db
@@ -47,24 +47,23 @@ async def settings_shortner(client: Client, query: CallbackQuery):
     # Show only first 30 chars of API for security
     display_api = short_api if short_api == 'ɴᴏᴛ sᴇᴛ' else f"{short_api[:30]}..." if len(short_api) > 30 else short_api
     
-    msg = f"""<blockquote>✦ sʜᴏʀᴛɴᴇʀ sᴇᴛᴛɪɴɢs</blockquote>
+    msg = f"""<b>✦ sʜᴏʀᴛɴᴇʀ sᴇᴛᴛɪɴɢs</b>
 
-**<u>ᴄᴜʀʀᴇɴᴛ sᴇᴛᴛɪɴɢs:</u>**
-<blockquote>›› **sᴛᴀᴛᴜs:** {enabled_text}
-›› **ᴜʀʟ:** `{short_url}`
-›› **ᴀᴘɪ:** `{display_api}`
-›› **ᴛᴜᴛᴏʀɪᴀʟ:** `{tutorial_link}`
-›› **ᴀᴘɪ sᴛᴀᴛᴜs:** {status}</blockquote>
+<b>ᴄᴜʀʀᴇɴᴛ sᴇᴛᴛɪɴɢs:</b>
+• <b>sᴛᴀᴛᴜs:</b> {enabled_text}
+• <b>ᴜʀʟ:</b> <code>{short_url}</code>
+• <b>ᴀᴘɪ:</b> <code>{display_api}</code>
+• <b>ᴛᴜᴛᴏʀɪᴀʟ:</b> <code>{tutorial_link}</code>
+• <b>ᴀᴘɪ sᴛᴀᴛᴜs:</b> {status}
 
-__ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ sᴇᴛᴛɪɴɢs!__
-"""
+<i>ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ sᴇᴛᴛɪɴɢs!</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton(f'• {toggle_text} •', 'toggle_shortner')],
-        [InlineKeyboardButton('• ᴜᴘᴅᴀᴛᴇ ᴜʀʟ & ᴀᴘɪ •', 'update_shortner')],
-        [InlineKeyboardButton('• sᴇᴛ ᴛᴜᴛᴏʀɪᴀʟ •', 'set_tutorial')],
-        [InlineKeyboardButton('• ᴛᴇsᴛ sʜᴏʀᴛɴᴇʀ •', 'test_shortner')],
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_page_2')]
+        [InlineKeyboardButton(f'• {toggle_text} •', callback_data='toggle_shortner')],
+        [InlineKeyboardButton('• ᴜᴘᴅᴀᴛᴇ ᴜʀʟ & ᴀᴘɪ •', callback_data='update_shortner')],
+        [InlineKeyboardButton('• sᴇᴛ ᴛᴜᴛᴏʀɪᴀʟ •', callback_data='set_tutorial')],
+        [InlineKeyboardButton('• ᴛᴇsᴛ sʜᴏʀᴛɴᴇʀ •', callback_data='test_shortner')],
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_page_2'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -105,24 +104,23 @@ async def update_shortner(client: Client, query: CallbackQuery):
     current_url = settings_data.get('shortner_url', 'ɴᴏᴛ sᴇᴛ')
     current_api = settings_data.get('shortner_api', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ sʜᴏʀᴛɴᴇʀ sᴇᴛᴛɪɴɢs:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ sʜᴏʀᴛɴᴇʀ sᴇᴛᴛɪɴɢs:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:**
-• **ᴜʀʟ:** `{current_url}`
-• **ᴀᴘɪ:** `{current_api[:20]}...`
+<b>ᴄᴜʀʀᴇɴᴛ:</b>
+• <b>ᴜʀʟ:</b> <code>{current_url}</code>
+• <b>ᴀᴘɪ:</b> <code>{current_api[:20]}...</code>
 
-__sᴇɴᴅ ɴᴇᴡ sᴇᴛᴛɪɴɢs ɪɴ ᴛʜɪs ꜰᴏʀᴍᴀᴛ:__
+<i>sᴇɴᴅ ɴᴇᴡ sᴇᴛᴛɪɴɢs ɪɴ ᴛʜɪs ꜰᴏʀᴍᴀᴛ:</i>
 
-**ꜰᴏʀᴍᴀᴛ:** `url api`
-**ᴇxᴀᴍᴘʟᴇ:** `linkshortify.com d568956721f5beb08837393f`
+<b>ꜰᴏʀᴍᴀᴛ:</b> <code>url api</code>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>linkshortify.com d568956721f5beb08837393f</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, filters=filters.text, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.text, timeout=60)
         response_text = res.text.strip()
         
         # Parse: url api
@@ -136,24 +134,29 @@ __sᴇɴᴅ ɴᴇᴡ sᴇᴛᴛɪɴɢs ɪɴ ᴛʜɪs ꜰᴏʀᴍᴀᴛ:__
                 await db.update_bot_setting('shortner_url', new_url)
                 await db.update_bot_setting('shortner_api', new_api)
                 
+                try:
+                    await res.delete()
+                except:
+                    pass
+                
                 await query.message.edit_text(
-                    f"**✓ sʜᴏʀᴛɴᴇʀ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n**ɴᴇᴡ ᴜʀʟ:** `{new_url}`\n**ɴᴇᴡ ᴀᴘɪ:** `{new_api[:20]}...`",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+                    f"<b>✓ sʜᴏʀᴛɴᴇʀ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<b>ɴᴇᴡ ᴜʀʟ:</b> <code>{new_url}</code>\n<b>ɴᴇᴡ ᴀᴘɪ:</b> <code>{new_api[:20]}...</code>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             else:
                 await query.message.edit_text(
-                    "**✗ ɪɴᴠᴀʟɪᴅ ꜰᴏʀᴍᴀᴛ!**",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+                    "<b>✗ ɪɴᴠᴀʟɪᴅ ꜰᴏʀᴍᴀᴛ!</b>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ꜰᴏʀᴍᴀᴛ! ᴜsᴇ: `url api`**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ꜰᴏʀᴍᴀᴛ! ᴜsᴇ:</b> <code>url api</code>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ! ᴛʀʏ ᴀɢᴀɪɴ.**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ᴛʀʏ ᴀɢᴀɪɴ.</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -169,38 +172,42 @@ async def set_tutorial(client: Client, query: CallbackQuery):
     settings_data = await db.get_bot_settings()
     current_tutorial = settings_data.get('tutorial_link', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**sᴇᴛ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:**</blockquote>
+    msg = f"""<b>sᴇᴛ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:** `{current_tutorial}`
+<b>ᴄᴜʀʀᴇɴᴛ:</b> <code>{current_tutorial}</code>
 
-__sᴇɴᴅ ɴᴇᴡ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:__
-**ᴇxᴀᴍᴘʟᴇ:** `https://t.me/example/123`
+<i>sᴇɴᴅ ɴᴇᴡ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:</i>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>https://t.me/example/123</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, filters=filters.text, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.text, timeout=60)
         new_tutorial = res.text.strip()
         
         if new_tutorial and (new_tutorial.startswith('https://') or new_tutorial.startswith('http://')):
             await db.update_bot_setting('tutorial_link', new_tutorial)
             
+            try:
+                await res.delete()
+            except:
+                pass
+            
             await query.message.edit_text(
-                f"**✓ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n`{new_tutorial}`",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+                f"<b>✓ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<code>{new_tutorial}</code>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ʟɪɴᴋ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ʟɪɴᴋ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -213,7 +220,7 @@ async def test_shortner(client: Client, query: CallbackQuery):
         return await query.answer('✗ ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴜsᴇ ᴛʜɪs!', show_alert=True)
     
     await query.answer()
-    await query.message.edit_text("**🔄 ᴛᴇsᴛɪɴɢ sʜᴏʀᴛɴᴇʀ...**")
+    await query.message.edit_text("<b>🔄 ᴛᴇsᴛɪɴɢ sʜᴏʀᴛɴᴇʀ...</b>")
     
     settings_data = await db.get_bot_settings()
     short_url = settings_data.get('shortner_url', '')
@@ -229,20 +236,18 @@ async def test_shortner(client: Client, query: CallbackQuery):
         
         if rjson.get("status") == "success" and response.status_code == 200:
             short_link = rjson.get("shortenedUrl", "")
-            msg = f"""**✅ sʜᴏʀᴛɴᴇʀ ᴡᴏʀᴋɪɴɢ!**
+            msg = f"""<b>✅ sʜᴏʀᴛɴᴇʀ ᴡᴏʀᴋɪɴɢ!</b>
 
-**ᴛᴇsᴛ ᴜʀʟ:** `{test_url}`
-**sʜᴏʀᴛ ᴜʀʟ:** `{short_link}`
-**sᴛᴀᴛᴜs:** `{rjson.get('status')}`
-"""
+<b>ᴛᴇsᴛ ᴜʀʟ:</b> <code>{test_url}</code>
+<b>sʜᴏʀᴛ ᴜʀʟ:</b> <code>{short_link}</code>
+<b>sᴛᴀᴛᴜs:</b> <code>{rjson.get('status')}</code>"""
         else:
-            msg = f"""**❌ sʜᴏʀᴛɴᴇʀ ꜰᴀɪʟᴇᴅ!**
+            msg = f"""<b>❌ sʜᴏʀᴛɴᴇʀ ꜰᴀɪʟᴇᴅ!</b>
 
-**sᴛᴀᴛᴜs ᴄᴏᴅᴇ:** `{response.status_code}`
-**ʀᴇsᴘᴏɴsᴇ:** `{rjson}`
-"""
+<b>sᴛᴀᴛᴜs ᴄᴏᴅᴇ:</b> <code>{response.status_code}</code>
+<b>ʀᴇsᴘᴏɴsᴇ:</b> <code>{rjson}</code>"""
     except Exception as e:
-        msg = f"**❌ ᴇʀʀᴏʀ:** `{str(e)}`"
+        msg = f"<b>❌ ᴇʀʀᴏʀ:</b> <code>{str(e)}</code>"
     
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_shortner')]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
     await query.message.edit_text(msg, reply_markup=reply_markup)
