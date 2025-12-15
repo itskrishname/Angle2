@@ -255,7 +255,7 @@ async def start_command(client: Client, message: Message):
         if is_admin:
             reply_markup = InlineKeyboardMarkup(
                 [
-                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
+                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/My_Self_Yae")],
                     [InlineKeyboardButton("⚙️ sᴇᴛᴛɪɴɢs", callback_data="settings")],
                     [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
                     [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
