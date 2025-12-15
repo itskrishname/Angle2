@@ -28,7 +28,6 @@ chat_data_cache = {}
 invite_links_cache = {}
 
 
-# ========== HELPER FUNCTION: GET FILENAME FROM ANY MEDIA TYPE ==========
 def get_media_filename(msg):
     """Get filename from any media type"""
     if msg.document:
@@ -96,7 +95,6 @@ async def start_command(client: Client, message: Message):
                     f"✅ 𝗧𝗼𝗸𝗲𝗻 𝘃𝗲𝗿𝗶𝗳𝗶𝗲𝗱! Vᴀʟɪᴅ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)}"
                 )
 
-            # Check if user needs verification (skip for premium and super premium)
             if not verify_status['is_verified'] and not (is_premium or is_super_premium):
                 token = ''.join(random.choices(rohit.ascii_letters + rohit.digits, k=10))
                 await db.update_verify_status(id, verify_token=token, link="")
@@ -149,7 +147,6 @@ async def start_command(client: Client, message: Message):
 
         codeflix_msgs = []
         for msg in messages:
-            # ========== IMPROVED CAPTION HANDLING - SUPPORTS ALL MEDIA ==========
             if CUSTOM_CAPTION:
                 filename = get_media_filename(msg)
                 if filename:
@@ -165,7 +162,6 @@ async def start_command(client: Client, message: Message):
 
             reply_markup = msg.reply_markup if DISABLE_CHANNEL_BUTTON else None
 
-            # 🌟 SUPER PREMIUM FEATURE: Can forward protected files
             protect_file = PROTECT_CONTENT and not is_super_premium
 
             try:
@@ -174,7 +170,7 @@ async def start_command(client: Client, message: Message):
                     caption=caption, 
                     parse_mode=ParseMode.HTML, 
                     reply_markup=reply_markup, 
-                    protect_content=protect_file  # False for super premium, True for others
+                    protect_content=protect_file
                 )
                 codeflix_msgs.append(copied_msg)
             except FloodWait as e:
@@ -190,15 +186,6 @@ async def start_command(client: Client, message: Message):
             except Exception as e:
                 print(f"Failed to send message: {e}")
                 pass
-
-        # Show special message for super premium users
-        if is_super_premium:
-            await message.reply(
-                "🌟 <b>SUPER PREMIUM USER</b> 🌟\n\n"
-                "✅ You can forward these files!\n"
-                "✅ No verification required\n"
-                "✅ Enjoy unlimited access"
-            )
 
         if FILE_AUTO_DELETE > 0:
             notification_msg = await message.reply(
@@ -231,7 +218,6 @@ async def start_command(client: Client, message: Message):
             except Exception as e:
                 print(f"Error updating notification with 'Get File Again' button: {e}")
     else:
-        # Show premium badge in start message
         premium_badge = ""
         if is_super_premium:
             premium_badge = "\n\n🌟 <b>SUPER PREMIUM MEMBER</b> 🌟"
