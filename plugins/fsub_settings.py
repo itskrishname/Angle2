@@ -1,6 +1,7 @@
 from pyrogram import Client, filters
 from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from pyrogram.errors.pyromod import ListenerTimeout
+from pyrogram.enums import ChatMemberStatus  # ✅ Added import
 from config import OWNER_ID
 from database.database import db
 import asyncio
@@ -97,7 +98,8 @@ async def add_fsub_channel(client: Client, query: CallbackQuery):
             chat = await client.get_chat(channel_id)
             bot_member = await client.get_chat_member(channel_id, client.me.id)
             
-            if bot_member.status not in ["administrator", "creator"]:
+            # ✅ Fixed: Use proper ChatMemberStatus enum
+            if bot_member.status not in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]:
                 await res.delete()
                 return await query.message.edit_text(
                     "<b>✗ ʙᴏᴛ ɪs ɴᴏᴛ ᴀᴅᴍɪɴ ɪɴ ᴛʜɪs ᴄʜᴀɴɴᴇʟ!</b>",
@@ -159,7 +161,7 @@ async def remove_fsub_channel(client: Client, query: CallbackQuery):
                 )
             
             for ch_id in all_channels:
-                await db.rem_channel(ch_id)  # ✅ Changed from del_channel to rem_channel
+                await db.rem_channel(ch_id)
             
             await res.delete()
             await query.message.edit_text(
@@ -183,7 +185,7 @@ async def remove_fsub_channel(client: Client, query: CallbackQuery):
                     reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_fsub'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             
-            await db.rem_channel(channel_id)  # ✅ Changed from del_channel to rem_channel
+            await db.rem_channel(channel_id)
             
             await res.delete()
             await query.message.edit_text(
