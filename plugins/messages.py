@@ -6,7 +6,7 @@ from database.database import db
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_messages$"))
+@Client.on_callback_query(filters.regex("^settings_messages$"), group=0)
 async def settings_messages(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -52,7 +52,7 @@ __ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴍᴇssᴀɢᴇs!__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_start_msg$"))
+@Client.on_callback_query(filters.regex("^update_start_msg$"), group=0)
 async def update_start_msg(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -96,7 +96,7 @@ __sᴇɴᴅ ɴᴇᴡ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_force_msg$"))
+@Client.on_callback_query(filters.regex("^update_force_msg$"), group=0)
 async def update_force_msg(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -137,7 +137,7 @@ __sᴇɴᴅ ɴᴇᴡ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ ᴍᴇssᴀɢᴇ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_caption$"))
+@Client.on_callback_query(filters.regex("^update_caption$"), group=0)
 async def update_caption(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
