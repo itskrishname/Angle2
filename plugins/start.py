@@ -264,7 +264,7 @@ async def start_command(client: Client, message: Message):
         else:
             reply_markup = InlineKeyboardMarkup(
                 [
-                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
+                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/My_Self_Yae")],
                     [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
                     [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
                 ]
