@@ -10,6 +10,9 @@ from database.premium_database import is_super_premium_user
 import qrcode
 from io import BytesIO
 
+# ✅ FIXED: Import from payment_state.py
+from plugins.payment_state import user_payment_state
+
 # Premium Image
 PREMIUM_IMAGE = "https://graph.org/file/314cd3048bb3ba0a06e4f-c42a4d8ea05efd733e.jpg"
 
@@ -35,8 +38,7 @@ SUPER_PREMIUM_PRICING = {
 NORMAL_CUSTOM_RATE = 10  # Rs per day
 SUPER_CUSTOM_RATE = 15   # Rs per day
 
-# Temporary storage for user states
-user_payment_state = {}
+# ❌ REMOVED: user_payment_state = {}  (Line 31 deleted)
 
 
 # ========================================
@@ -915,7 +917,6 @@ sᴇʟᴇᴄᴛ ʏᴏᴜʀ ᴘʟᴀɴ:
                         InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close_screenshot_msg")
                     ]
                 ])
-                
                 try:
                     sent_msg = await query.message.reply(
                         "<b>📸 ᴘʟᴇᴀsᴇ sᴇɴᴅ ʏᴏᴜʀ ᴘᴀʏᴍᴇɴᴛ sᴄʀᴇᴇɴsʜᴏᴛ ɴᴏᴡ.\n\n"
