@@ -6,19 +6,9 @@ from pyrogram.errors import FloodWait
 from bot import Bot
 from config import *
 from helper_func import encode, admin
-from database.database import db
-from database.db_premium import is_premium_user  # ✅ Fixed import
-from database.premium_database import is_super_premium_user
 
 @Bot.on_message(filters.private & admin & ~filters.command(['start', 'commands','users','broadcast','batch', 'custom_batch', 'genlink','stats', 'dlt_time', 'check_dlt_time', 'dbroadcast', 'ban', 'unban', 'banlist', 'addchnl', 'delchnl', 'listchnl', 'fsub_mode', 'pbroadcast', 'add_admin', 'deladmin', 'admins', 'addpremium', 'premium_users', 'remove_premium', 'myplan', 'count', 'delreq', 'add_super_premium', 'remove_super_premium', 'super_premium_users']))
 async def channel_post(client: Client, message: Message):
-    user_id = message.from_user.id
-    
-    # ✅ Skip link generation if not a forwarded message
-    # This prevents link generation during settings updates
-    if not message.forward_from_chat:
-        return
-    
     reply_text = await message.reply_text("Please Wait...!", quote = True)
     try:
         post_message = await message.copy(chat_id = client.db_channel.id, disable_notification=True)
