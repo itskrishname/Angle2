@@ -6,7 +6,7 @@ from database.database import db
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_photos$"))
+@Client.on_callback_query(filters.regex("^settings_photos$"), group=0)
 async def settings_photos(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -50,7 +50,7 @@ __ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴘʜᴏᴛᴏs!__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_start_pic$"))
+@Client.on_callback_query(filters.regex("^update_start_pic$"), group=0)
 async def update_start_pic(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -111,7 +111,7 @@ __sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_force_pic$"))
+@Client.on_callback_query(filters.regex("^update_force_pic$"), group=0)
 async def update_force_pic(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -170,7 +170,7 @@ __sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_verify_pic$"))
+@Client.on_callback_query(filters.regex("^update_verify_pic$"), group=0)
 async def update_verify_pic(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -229,7 +229,7 @@ __sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_qr_pic$"))
+@Client.on_callback_query(filters.regex("^update_qr_pic$"), group=0)
 async def update_qr_pic(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
