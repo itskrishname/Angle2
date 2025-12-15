@@ -60,6 +60,12 @@ async def start_command(client: Client, message: Message):
         except:
             pass
 
+    # ✅ Check if user needs to submit request (request mode channels)
+    request_check = await check_request_required(client, user_id)
+    if request_check:
+        return await show_request_page(client, message)
+
+    # ✅ Check normal force sub (non-request mode channels)
     if not await is_subscribed(client, user_id):
         return await not_joined(client, message)
 
@@ -278,7 +284,84 @@ async def start_command(client: Client, message: Message):
         return
 
 
+# ✅ Check if user needs to submit request (NO JOIN CHECK!)
+async def check_request_required(client: Client, user_id: int):
+    """Check if user needs to submit join request - NO join check, only request submission check"""
+    try:
+        all_channels = await db.show_channels()
+        for chat_id in all_channels:
+            mode = await db.get_channel_mode(chat_id)
+            
+            # ✅ Only check REQUEST MODE channels
+            if mode == "on":
+                # ✅ Check ONLY if request submitted (NO join check!)
+                if not await db.req_user_exist(chat_id, user_id):
+                    return True  # Request NOT submitted - BLOCK user!
+        
+        return False  # All requests submitted - Allow access!
+    except Exception as e:
+        print(f"[CHECK_REQUEST ERROR]: {e}")
+        return False
+
+
+# ✅ Show request submission page
+async def show_request_page(client: Client, message: Message):
+    """Show page to force user to submit request"""
+    user_id = message.from_user.id
+    buttons = []
+    pending_channels = []
+
+    try:
+        all_channels = await db.show_channels()
+        for chat_id in all_channels:
+            mode = await db.get_channel_mode(chat_id)
+            
+            # ✅ Only show REQUEST MODE channels where request NOT submitted
+            if mode == "on":
+                if not await db.req_user_exist(chat_id, user_id):
+                    try:
+                        chat = await client.get_chat(chat_id)
+                        # Create request link
+                        link = await client.create_chat_invite_link(chat_id, creates_join_request=True)
+                        buttons.append([InlineKeyboardButton(f"📝 Submit Request - {chat.title}", url=link.invite_link)])
+                        pending_channels.append(chat.title)
+                    except Exception as e:
+                        print(f"[REQUEST PAGE ERROR] {chat_id}: {e}")
+                        continue
+
+        settings_data = await db.get_bot_settings()
+        force_pic_db = settings_data.get('force_pic', 'ɴᴏᴛ sᴇᴛ')
+        force_pic = force_pic_db if force_pic_db != 'ɴᴏᴛ sᴇᴛ' else FORCE_SUB_PIC
+
+        msg = f"""<b>🔒 REQUEST SUBMISSION REQUIRED</b>
+
+<b>You must submit join request to:</b>
+
+{chr(10).join([f"• {ch}" for ch in pending_channels])}
+
+<b>⚠️ How it works:</b>
+1️⃣ Click the button below
+2️⃣ Submit your join request
+3️⃣ Use /start again to access files
+
+<b>✅ Note:</b> You don't need to wait for approval! Just submit the request and use /start again!
+
+<i>Files will be accessible immediately after request submission!</i>"""
+
+        await message.reply_photo(
+            photo=force_pic,
+            caption=msg,
+            reply_markup=InlineKeyboardMarkup(buttons)
+        )
+        return True
+
+    except Exception as e:
+        print(f"[SHOW_REQUEST_PAGE ERROR]: {e}")
+        return False
+
+
 async def not_joined(client: Client, message: Message):
+    """Check only NORMAL JOIN MODE channels (not request mode)"""
     temp = await message.reply("<b><i>Checking Subscription...</i></b>")
 
     user_id = message.from_user.id
@@ -292,24 +375,12 @@ async def not_joined(client: Client, message: Message):
 
             await message.reply_chat_action(ChatAction.TYPING)
 
-            if not await is_sub(client, user_id, chat_id):
+            # ✅ Only check NORMAL MODE channels (not request mode)
+            if mode != "on" and not await is_sub(client, user_id, chat_id):
                 try:
                     chat = await client.get_chat(chat_id)
-                    
-                    if mode == "on":
-                        already_requested = await db.req_user_exist(chat_id, user_id)
-                        
-                        if not already_requested:
-                            link = await client.create_chat_invite_link(chat_id, creates_join_request=True)
-                            await db.req_user(chat_id, user_id)
-                            buttons.append([InlineKeyboardButton(f"✓ Request {chat.title}", url=link.invite_link)])
-                        else:
-                            link = await client.create_chat_invite_link(chat_id, creates_join_request=True)
-                            buttons.append([InlineKeyboardButton(f"⏳ Pending: {chat.title}", url=link.invite_link)])
-                    else:
-                        link = (await client.create_chat_invite_link(chat_id)).invite_link
-                        buttons.append([InlineKeyboardButton(f"Join {chat.title}", url=link)])
-                    
+                    link = (await client.create_chat_invite_link(chat_id)).invite_link
+                    buttons.append([InlineKeyboardButton(f"Join {chat.title}", url=link)])
                     count += 1
                 except Exception as e:
                     print(f"[FSUB ERROR] Channel {chat_id}: {e}")
