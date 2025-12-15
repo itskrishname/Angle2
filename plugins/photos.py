@@ -27,23 +27,22 @@ async def settings_photos(client: Client, query: CallbackQuery):
     verify_status = "✓ sᴇᴛ" if verify_pic != 'ɴᴏᴛ sᴇᴛ' else "✗ ɴᴏᴛ sᴇᴛ"
     qr_status = "✓ sᴇᴛ" if qr_pic != 'ɴᴏᴛ sᴇᴛ' else "✗ ɴᴏᴛ sᴇᴛ"
     
-    msg = f"""<blockquote>✦ ᴘʜᴏᴛᴏ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</blockquote>
+    msg = f"""<b>✦ ᴘʜᴏᴛᴏ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>
 
-**<u>ᴄᴜʀʀᴇɴᴛ ᴘʜᴏᴛᴏs:</u>**
-<blockquote>›› **sᴛᴀʀᴛ ᴘʜᴏᴛᴏ:** {start_status}
-›› **ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ:** {force_status}
-›› **ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ:** {verify_status}
-›› **ǫʀ ᴘʜᴏᴛᴏ:** {qr_status}</blockquote>
+<b>ᴄᴜʀʀᴇɴᴛ ᴘʜᴏᴛᴏs:</b>
+• <b>sᴛᴀʀᴛ ᴘʜᴏᴛᴏ:</b> {start_status}
+• <b>ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ:</b> {force_status}
+• <b>ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ:</b> {verify_status}
+• <b>ǫʀ ᴘʜᴏᴛᴏ:</b> {qr_status}
 
-__ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴘʜᴏᴛᴏs!__
-"""
+<i>ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴘʜᴏᴛᴏs!</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('• sᴛᴀʀᴛ ᴘʜᴏᴛᴏ •', 'update_start_pic')],
-        [InlineKeyboardButton('• ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ •', 'update_force_pic')],
-        [InlineKeyboardButton('• ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ •', 'update_verify_pic')],
-        [InlineKeyboardButton('• ǫʀ ᴘʜᴏᴛᴏ •', 'update_qr_pic')],
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings')]
+        [InlineKeyboardButton('• sᴛᴀʀᴛ ᴘʜᴏᴛᴏ •', callback_data='update_start_pic')],
+        [InlineKeyboardButton('• ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ •', callback_data='update_force_pic')],
+        [InlineKeyboardButton('• ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ •', callback_data='update_verify_pic')],
+        [InlineKeyboardButton('• ǫʀ ᴘʜᴏᴛᴏ •', callback_data='update_qr_pic')],
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -61,52 +60,57 @@ async def update_start_pic(client: Client, query: CallbackQuery):
     settings_data = await db.get_bot_settings()
     current_pic = settings_data.get('start_pic', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:** `{current_pic}`
+<b>ᴄᴜʀʀᴇɴᴛ:</b> <code>{current_pic}</code>
 
-__sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:__
-**ᴇxᴀᴍᴘʟᴇ:** `https://telegra.ph/file/xyz.jpg`
+<i>sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:</i>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>https://telegra.ph/file/xyz.jpg</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.photo | filters.text, timeout=60)
         
         if res.photo:
-            # User sent photo directly
             file_id = res.photo.file_id
             await db.update_bot_setting('start_pic', file_id)
+            try:
+                await res.delete()
+            except:
+                pass
             await query.message.edit_text(
-                "**✓ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✓ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
         elif res.text:
-            # User sent URL
             new_pic = res.text.strip()
             if new_pic and (new_pic.startswith('https://') or new_pic.startswith('http://')):
                 await db.update_bot_setting('start_pic', new_pic)
+                try:
+                    await res.delete()
+                except:
+                    pass
                 await query.message.edit_text(
-                    f"**✓ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n`{new_pic}`",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    f"<b>✓ sᴛᴀʀᴛ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<code>{new_pic}</code>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             else:
                 await query.message.edit_text(
-                    "**✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!**",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    "<b>✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!</b>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -122,50 +126,57 @@ async def update_force_pic(client: Client, query: CallbackQuery):
     settings_data = await db.get_bot_settings()
     current_pic = settings_data.get('force_pic', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:** `{current_pic}`
+<b>ᴄᴜʀʀᴇɴᴛ:</b> <code>{current_pic}</code>
 
-__sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:__
-**ᴇxᴀᴍᴘʟᴇ:** `https://telegra.ph/file/xyz.jpg`
+<i>sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:</i>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>https://telegra.ph/file/xyz.jpg</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.photo | filters.text, timeout=60)
         
         if res.photo:
             file_id = res.photo.file_id
             await db.update_bot_setting('force_pic', file_id)
+            try:
+                await res.delete()
+            except:
+                pass
             await query.message.edit_text(
-                "**✓ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✓ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
         elif res.text:
             new_pic = res.text.strip()
             if new_pic and (new_pic.startswith('https://') or new_pic.startswith('http://')):
                 await db.update_bot_setting('force_pic', new_pic)
+                try:
+                    await res.delete()
+                except:
+                    pass
                 await query.message.edit_text(
-                    f"**✓ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n`{new_pic}`",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    f"<b>✓ ꜰᴏʀᴄᴇ sᴜʙ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<code>{new_pic}</code>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             else:
                 await query.message.edit_text(
-                    "**✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!**",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    "<b>✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!</b>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -181,50 +192,57 @@ async def update_verify_pic(client: Client, query: CallbackQuery):
     settings_data = await db.get_bot_settings()
     current_pic = settings_data.get('verify_pic', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:** `{current_pic}`
+<b>ᴄᴜʀʀᴇɴᴛ:</b> <code>{current_pic}</code>
 
-__sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:__
-**ᴇxᴀᴍᴘʟᴇ:** `https://telegra.ph/file/xyz.jpg`
+<i>sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:</i>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>https://telegra.ph/file/xyz.jpg</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.photo | filters.text, timeout=60)
         
         if res.photo:
             file_id = res.photo.file_id
             await db.update_bot_setting('verify_pic', file_id)
+            try:
+                await res.delete()
+            except:
+                pass
             await query.message.edit_text(
-                "**✓ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✓ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
         elif res.text:
             new_pic = res.text.strip()
             if new_pic and (new_pic.startswith('https://') or new_pic.startswith('http://')):
                 await db.update_bot_setting('verify_pic', new_pic)
+                try:
+                    await res.delete()
+                except:
+                    pass
                 await query.message.edit_text(
-                    f"**✓ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n`{new_pic}`",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    f"<b>✓ ᴠᴇʀɪꜰʏ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<code>{new_pic}</code>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             else:
                 await query.message.edit_text(
-                    "**✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!**",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    "<b>✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!</b>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -240,48 +258,55 @@ async def update_qr_pic(client: Client, query: CallbackQuery):
     settings_data = await db.get_bot_settings()
     current_pic = settings_data.get('qr_pic', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ ǫʀ ᴘʜᴏᴛᴏ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ ǫʀ ᴘʜᴏᴛᴏ:</b>
 
-**ᴄᴜʀʀᴇɴᴛ:** `{current_pic}`
+<b>ᴄᴜʀʀᴇɴᴛ:</b> <code>{current_pic}</code>
 
-__sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:__
-**ᴇxᴀᴍᴘʟᴇ:** `https://telegra.ph/file/xyz.jpg`
+<i>sᴇɴᴅ ᴘʜᴏᴛᴏ ᴜʀʟ ᴏʀ ᴅɪʀᴇᴄᴛʟʏ sᴇɴᴅ ᴘʜᴏᴛᴏ:</i>
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>https://telegra.ph/file/xyz.jpg</code>
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.photo | filters.text, timeout=60)
         
         if res.photo:
             file_id = res.photo.file_id
             await db.update_bot_setting('qr_pic', file_id)
+            try:
+                await res.delete()
+            except:
+                pass
             await query.message.edit_text(
-                "**✓ ǫʀ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✓ ǫʀ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
         elif res.text:
             new_pic = res.text.strip()
             if new_pic and (new_pic.startswith('https://') or new_pic.startswith('http://')):
                 await db.update_bot_setting('qr_pic', new_pic)
+                try:
+                    await res.delete()
+                except:
+                    pass
                 await query.message.edit_text(
-                    f"**✓ ǫʀ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n`{new_pic}`",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    f"<b>✓ ǫʀ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<code>{new_pic}</code>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             else:
                 await query.message.edit_text(
-                    "**✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!**",
-                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                    "<b>✗ ɪɴᴠᴀʟɪᴅ ᴜʀʟ!</b>",
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
         else:
             await query.message.edit_text(
-                "**✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!**",
-                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+                "<b>✗ ɪɴᴠᴀʟɪᴅ ɪɴᴘᴜᴛ!</b>",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_photos')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
