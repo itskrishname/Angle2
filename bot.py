@@ -1,16 +1,3 @@
-
-# Don't Remove Credit @CodeFlix_Bots, @rohit_1888
-# Ask Doubt on telegram @CodeflixSupport
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
-#
-
 from aiohttp import web
 from plugins import web_server
 import asyncio
@@ -23,6 +10,7 @@ from datetime import datetime
 #rohit_1888 on Tg
 from config import *
 from database.db_premium import *
+from database.premium_database import *
 from database.database import *
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import logging
@@ -31,7 +19,12 @@ import logging
 logging.getLogger("apscheduler").setLevel(logging.WARNING)
 
 scheduler = AsyncIOScheduler(timezone="Asia/Kolkata")
+
+# Regular Premium - Remove expired users every 10 seconds
 scheduler.add_job(remove_expired_users, "interval", seconds=10)
+
+# Super Premium - Remove expired users every 10 seconds
+scheduler.add_job(remove_expired_super_premium_users, "interval", seconds=10)
 
 # Reset verify count for all users daily at 00:00 IST
 async def daily_reset_task():
@@ -99,7 +92,8 @@ class Bot(Client):
 
         self.set_parse_mode(ParseMode.HTML)
         self.username = usr_bot_me.username
-        self.LOGGER(__name__).info(f"Bot Running..! Made by @Codeflix_Bots")   
+        self.LOGGER(__name__).info(f"Bot Running..! Made by @Codeflix_Bots")
+        self.LOGGER(__name__).info(f"🌟 Super Premium Feature: ENABLED")   
 
         # Start Web Server
         app = web.AppRunner(await web_server())
@@ -107,8 +101,24 @@ class Bot(Client):
         await web.TCPSite(app, "0.0.0.0", PORT).start()
 
 
-        try: await self.send_message(OWNER_ID, text = f"<b><blockquote> Bᴏᴛ Rᴇsᴛᴀʀᴛᴇᴅ by @Codeflix_Bots</blockquote></b>")
-        except: pass
+        try: 
+            await self.send_message(
+                OWNER_ID, 
+                text = (
+                    f"<b><blockquote>✅ Bᴏᴛ Rᴇsᴛᴀʀᴛᴇᴅ Sᴜᴄᴄᴇssғᴜʟʟʏ</blockquote></b>\n\n"
+                    f"🤖 Bot: @{self.username}\n"
+                    f"⏰ Time: {get_indian_time().strftime('%Y-%m-%d %H:%M:%S IST')}\n\n"
+                    f"🔧 Features Active:\n"
+                    f"✅ Regular Premium\n"
+                    f"✅ Super Premium (Forward Protection Bypass)\n"
+                    f"✅ Auto-Delete\n"
+                    f"✅ Force Subscribe\n"
+                    f"✅ Verification System\n\n"
+                    f"Made by @Codeflix_Bots"
+                )
+            )
+        except: 
+            pass
 
     async def stop(self, *args):
         await super().stop()
@@ -126,11 +136,4 @@ class Bot(Client):
         finally:
             loop.run_until_complete(self.stop())
 
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
+
