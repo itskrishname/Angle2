@@ -79,6 +79,7 @@ async def start_command(client: Client, message: Message):
     if len(text) > 7:
         verify_status = await db.get_verify_status(id)
 
+        # ✅ Check if user is admin/owner
         admin_ids = await db.get_all_admins()
         is_admin = user_id == OWNER_ID or user_id in admin_ids
 
@@ -98,6 +99,7 @@ async def start_command(client: Client, message: Message):
                     f"✅ 𝗧𝗼𝗸𝗲𝗻 𝘃𝗲𝗿𝗶𝗳𝗶𝗲𝗱! Vᴀʟɪᴅ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)}"
                 )
 
+            # ✅ FIX: Skip verification for admins/premium users
             if not verify_status['is_verified'] and not (is_premium or is_super_premium or is_admin):
                 token = ''.join(random.choices(rohit.ascii_letters + rohit.digits, k=10))
                 await db.update_verify_status(id, verify_token=token, link="")
@@ -109,7 +111,7 @@ async def start_command(client: Client, message: Message):
                 ]
                 return await message.reply_photo(
                     photo=VERIFY_PIC,
-                    caption=f"𝗬𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝗵𝗮𝘀 𝗲𝘅𝗽𝗶𝗿𝗲𝗱. 𝗣𝗹𝗲𝗮𝘀𝗲 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝘆𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝘁𝗼 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗲..\n\n<b>Tᴏᴋᴇɴ Tɪᴍᴇᴏᴜᴛ:</b> {get_exp_time(VERIFY_EXPIRE)}\n\n<b>ᴡʜᴀᴛ ɪs ᴛʜᴇ ᴛᴏᴋᴇɴ??</b>\n\nᴛʜɪs ɪs ᴀɴ ᴀᴅs ᴛᴏᴋᴇɴ. ᴘᴀssɪɴɢ ᴏɴᴇ ᴀᴅ ᴀʟʟᴏᴡs ʏᴏᴜ ᴛᴏ ᴜsᴇ ᴛʜᴇ ʙᴏᴛ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)} ᴀғᴛᴇʀ ᴡʜɪᴄʜ ʏᴏᴜ ᴡɪʟʟ ʙᴇ ᴀsᴋᴇᴅ ᴛᴏ ᴘᴀss ᴛʜᴇ ᴀᴅ ᴀɢᴀɪɴ.",
+                    caption=f"𝗬𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝗵𝗮𝘀 𝗲𝘅𝗽𝗶𝗿𝗲𝗱. 𝗣𝗹𝗲𝗮𝘀𝗲 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝘆𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝘁𝗼 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗲..\n\n<b>Tᴏᴋᴇɴ Tɪᴍᴇᴏᴜᴛ:</b> {get_exp_time(VERIFY_EXPIRE)}\n\n<b>ᴡʜᴀᴛ ɪs ᴛʜᴇ ᴛᴏᴋᴇɴ??</b>\n\nᴛʜɪs ɪs ᴀɴ ᴀᴅs ᴛᴏᴋᴇɴ. ᴘᴀssɪɴɢ ᴏɴᴇ ᴀᴅ ᴀʟʟᴏᴡs ʏᴏᴜ ᴛᴏ ᴜsᴇ ᴛʜᴇ ʙᴏᴛ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)} ᴜɴᴛɪʟ ᴛʜᴇ ᴛᴏᴋᴇɴ ᴇxᴘɪʀᴇs.",
                     reply_markup=InlineKeyboardMarkup(btn)
                 )
 
@@ -148,12 +150,14 @@ async def start_command(client: Client, message: Message):
         finally:
             await temp_msg.delete()
 
+        # Get settings from database
         settings_data = await db.get_bot_settings()
         custom_caption_db = settings_data.get('custom_caption', 'ɴᴏᴛ sᴇᴛ')
         protect_content_db = settings_data.get('protect_content', True)
 
         codeflix_msgs = []
         for msg in messages:
+            # Use database caption if set, otherwise fallback to config
             if custom_caption_db != 'ɴᴏᴛ sᴇᴛ':
                 caption_template = custom_caption_db
             elif CUSTOM_CAPTION:
@@ -176,6 +180,7 @@ async def start_command(client: Client, message: Message):
 
             reply_markup = msg.reply_markup if DISABLE_CHANNEL_BUTTON else None
 
+            # Use database protect_content if available, otherwise config
             protect_file = protect_content_db and not is_super_premium
 
             try:
@@ -238,10 +243,12 @@ async def start_command(client: Client, message: Message):
         elif is_premium:
             premium_badge = "\n\n⭐ <b>PREMIUM MEMBER</b> ⭐"
 
+        # Load start pic from database if set
         settings_data = await db.get_bot_settings()
         start_pic_db = settings_data.get('start_pic', 'ɴᴏᴛ sᴇᴛ')
         start_pic = start_pic_db if start_pic_db != 'ɴᴏᴛ sᴇᴛ' else START_PIC
 
+        # Check if user is admin or owner for settings button
         admin_ids = await db.get_all_admins()
         is_admin = user_id == OWNER_ID or user_id in admin_ids
 
@@ -294,36 +301,58 @@ async def not_joined(client: Client, message: Message):
 
             if not await is_sub(client, user_id, chat_id):
                 try:
-                    chat = await client.get_chat(chat_id)
-                    
-                    if mode == "on":
-                        already_requested = await db.req_user_exist(chat_id, user_id)
-                        
-                        if not already_requested:
-                            link = await client.create_chat_invite_link(chat_id, creates_join_request=True)
-                            await db.req_user(chat_id, user_id)
-                            buttons.append([InlineKeyboardButton(f"✓ Request {chat.title}", url=link.invite_link)])
-                        else:
-                            link = await client.create_chat_invite_link(chat_id, creates_join_request=True)
-                            buttons.append([InlineKeyboardButton(f"⏳ Pending: {chat.title}", url=link.invite_link)])
+                    if chat_id in chat_data_cache:
+                        data = chat_data_cache[chat_id]
                     else:
-                        link = (await client.create_chat_invite_link(chat_id)).invite_link
-                        buttons.append([InlineKeyboardButton(f"Join {chat.title}", url=link)])
-                    
+                        data = await client.get_chat(chat_id)
+                        chat_data_cache[chat_id] = data
+
+                    name = data.title
+
+                    if chat_id in invite_links_cache:
+                        link = invite_links_cache[chat_id]
+                    else:
+                        if mode == "on" and not data.username:
+                            invite = await client.create_chat_invite_link(
+                                chat_id=chat_id,
+                                creates_join_request=True
+                            )
+                            link = invite.invite_link
+                        else:
+                            if data.username:
+                                link = f"https://t.me/{data.username}"
+                            else:
+                                invite = await client.create_chat_invite_link(chat_id=chat_id)
+                                link = invite.invite_link
+                        
+                        invite_links_cache[chat_id] = link
+
+                    buttons.append([InlineKeyboardButton(text=name, url=link)])
                     count += 1
+                    await temp.edit(f"<b>{'! ' * count}</b>")
+
                 except Exception as e:
-                    print(f"[FSUB ERROR] Channel {chat_id}: {e}")
-                    continue
+                    print(f"Error with chat {chat_id}: {e}")
+                    return await temp.edit(
+                        f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
+                        f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
+                    )
 
-        if count == 0:
-            await temp.delete()
-            return True
+        try:
+            buttons.append([
+                InlineKeyboardButton(
+                    text='♻️ Tʀʏ Aɢᴀɪɴ',
+                    url=f"https://t.me/{client.username}?start={message.command[1]}"
+                )
+            ])
+        except IndexError:
+            pass
 
+        # Load force pic from database if set
         settings_data = await db.get_bot_settings()
         force_pic_db = settings_data.get('force_pic', 'ɴᴏᴛ sᴇᴛ')
-        force_pic = force_pic_db if force_pic_db != 'ɴᴏᴛ sᴇᴛ' else FORCE_SUB_PIC
+        force_pic = force_pic_db if force_pic_db != 'ɴᴏᴛ sᴇᴛ' else FORCE_PIC
 
-        await temp.delete()
         await message.reply_photo(
             photo=force_pic,
             caption=FORCE_MSG.format(
@@ -335,9 +364,12 @@ async def not_joined(client: Client, message: Message):
             ),
             reply_markup=InlineKeyboardMarkup(buttons)
         )
-        return False
+
+        await temp.delete()
 
     except Exception as e:
-        print(f"[NOT_JOINED ERROR]: {e}")
-        await temp.delete()
-        return False
+        print(f"Final Error: {e}")
+        await temp.edit(
+            f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
+            f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
+        )
