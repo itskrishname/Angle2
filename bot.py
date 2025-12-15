@@ -1,345 +1,138 @@
+from aiohttp import web
+from plugins import web_server
 import asyncio
-import os
-import random
+import pyromod.listen
+from pyrogram import Client
+from pyrogram.enums import ParseMode
 import sys
-import re
-import string 
-import string as rohit
-import time
-from datetime import datetime, timedelta
-from pyrogram import Client, filters, __version__
-from pyrogram.enums import ParseMode, ChatAction
-from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery, ReplyKeyboardMarkup, ChatInviteLink, ChatPrivileges
-from pyrogram.errors.exceptions.bad_request_400 import UserNotParticipant
-from pyrogram.errors import FloodWait, UserIsBlocked, InputUserDeactivated, UserNotParticipant
-from bot import Bot
+import pytz
+from datetime import datetime
+#rohit_1888 on Tg
 from config import *
-from helper_func import *
-from database.database import *
 from database.db_premium import *
-from database.premium_database import is_super_premium_user, check_super_premium_plan
-from pytz import timezone
+from database.premium_database import *
+from database.database import *
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+import logging
 
+# Suppress APScheduler logs below WARNING level
+logging.getLogger("apscheduler").setLevel(logging.WARNING)
 
-BAN_SUPPORT = f"{BAN_SUPPORT}"
-TUT_VID = f"{TUT_VID}"
+scheduler = AsyncIOScheduler(timezone="Asia/Kolkata")
 
-chat_data_cache = {}
-invite_links_cache = {}
+# Regular Premium - Remove expired users every 10 seconds
+scheduler.add_job(remove_expired_users, "interval", seconds=10)
 
+# Super Premium - Remove expired users every 10 seconds
+scheduler.add_job(remove_expired_super_premium_users, "interval", seconds=10)
 
-# ========== HELPER FUNCTION: GET FILENAME FROM ANY MEDIA TYPE ==========
-def get_media_filename(msg):
-    """Get filename from any media type"""
-    if msg.document:
-        return msg.document.file_name
-    elif msg.video:
-        return getattr(msg.video, 'file_name', 'video.mp4')
-    elif msg.audio:
-        return getattr(msg.audio, 'file_name', 'audio.mp3')
-    elif msg.photo:
-        return 'photo.jpg'
-    elif msg.animation:
-        return 'animation.gif'
-    elif msg.voice:
-        return 'voice.ogg'
-    elif msg.video_note:
-        return 'video_note.mp4'
-    return None
-
-
-@Bot.on_message(filters.command('start') & filters.private)
-async def start_command(client: Client, message: Message):
-    user_id = message.from_user.id
-    id = message.from_user.id
-    is_premium = await is_premium_user(id)
-    is_super_premium = await is_super_premium_user(id)
-
-    if not await db.present_user(user_id):
-        try:
-            await db.add_user(user_id)
-        except:
-            pass
-
-    if not await is_subscribed(client, user_id):
-        return await not_joined(client, message)
-
-    banned_users = await db.get_ban_users()
-    if user_id in banned_users:
-        return await message.reply_text(
-            "<b>⛔️ You are Bᴀɴɴᴇᴅ from using this bot.</b>\n\n"
-            "<i>Contact support if you think this is a mistake.</i>",
-            reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("Contact Support", url=BAN_SUPPORT)]]
-            )
-        )
-
-    FILE_AUTO_DELETE = await db.get_del_timer()
-
-    text = message.text
-    if len(text) > 7:
-        verify_status = await db.get_verify_status(id)
-
-        if SHORTLINK_URL or SHORTLINK_API:
-            if verify_status['is_verified'] and VERIFY_EXPIRE < (time.time() - verify_status['verified_time']):
-                await db.update_verify_status(user_id, is_verified=False)
-
-            if "verify_" in message.text:
-                _, token = message.text.split("_", 1)
-                if verify_status['verify_token'] != token:
-                    return await message.reply("⚠️ 𝖨𝗇𝗏𝖺𝗅𝗂𝖽 𝗍𝗈𝗄𝖾𝗇. 𝖯𝗅𝖾𝖺𝗌𝖾 /start 𝖺𝗀𝖺𝗂𝗇.")
-
-                await db.update_verify_status(id, is_verified=True, verified_time=time.time())
-                current = await db.get_verify_count(id)
-                await db.set_verify_count(id, current + 1)
-                return await message.reply(
-                    f"✅ 𝗧𝗼𝗸𝗲𝗻 𝘃𝗲𝗿𝗶𝗳𝗶𝗲𝗱! Vᴀʟɪᴅ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)}"
-                )
-
-            # Check if user needs verification (skip for premium and super premium)
-            if not verify_status['is_verified'] and not (is_premium or is_super_premium):
-                token = ''.join(random.choices(rohit.ascii_letters + rohit.digits, k=10))
-                await db.update_verify_status(id, verify_token=token, link="")
-                link = await get_shortlink(SHORTLINK_URL, SHORTLINK_API, f'https://telegram.dog/{client.username}?start=verify_{token}')
-                btn = [
-                    [InlineKeyboardButton("• ᴏᴘᴇɴ ʟɪɴᴋ •", url=link),
-                     InlineKeyboardButton("• ᴛᴜᴛᴏʀɪᴀʟ •", url=TUT_VID)],
-                    [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")]
-                ]
-                return await message.reply_photo(
-                    photo=VERIFY_PIC,
-                    caption=f"𝗬𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝗵𝗮𝘀 𝗲𝘅𝗽𝗶𝗿𝗲𝗱. 𝗣𝗹𝗲𝗮𝘀𝗲 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝘆𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝘁𝗼 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗲..\n\n<b>Tᴏᴋᴇɴ Tɪᴍᴇᴏᴜᴛ:</b> {get_exp_time(VERIFY_EXPIRE)}\n\n<b>ᴡʜᴀᴛ ɪs ᴛʜᴇ ᴛᴏᴋᴇɴ??</b>\n\nᴛʜɪs ɪs ᴀɴ ᴀᴅs ᴛᴏᴋᴇɴ. ᴘᴀssɪɴɢ ᴏɴᴇ ᴀᴅ ᴀʟʟᴏᴡs ʏᴏᴜ ᴛᴏ ᴜsᴇ ᴛʜᴇ ʙᴏᴛ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)} ᴜɴᴛɪʟ ᴛʜᴇ ᴛᴏᴋᴇɴ ᴇxᴘɪʀᴇs.",
-                    reply_markup=InlineKeyboardMarkup(btn)
-                )
-
-        try:
-            base64_string = text.split(" ", 1)[1]
-        except IndexError:
-            return
-
-        string = await decode(base64_string)
-        argument = string.split("-")
-
-        ids = []
-        if len(argument) == 3:
-            try:
-                start = int(int(argument[1]) / abs(client.db_channel.id))
-                end = int(int(argument[2]) / abs(client.db_channel.id))
-                ids = range(start, end + 1) if start <= end else list(range(start, end - 1, -1))
-            except Exception as e:
-                print(f"Error decoding IDs: {e}")
-                return
-
-        elif len(argument) == 2:
-            try:
-                ids = [int(int(argument[1]) / abs(client.db_channel.id))]
-            except Exception as e:
-                print(f"Error decoding ID: {e}")
-                return
-
-        temp_msg = await message.reply("<b>Please wait...</b>")
-        try:
-            messages = await get_messages(client, ids)
-        except Exception as e:
-            await message.reply_text("Something went wrong!")
-            print(f"Error getting messages: {e}")
-            return
-        finally:
-            await temp_msg.delete()
-
-        codeflix_msgs = []
-        for msg in messages:
-            # ========== IMPROVED CAPTION HANDLING - SUPPORTS ALL MEDIA ==========
-            if CUSTOM_CAPTION:
-                filename = get_media_filename(msg)
-                if filename:
-                    previous_caption = msg.caption.html if msg.caption else ""
-                    caption = CUSTOM_CAPTION.format(
-                        previouscaption=previous_caption,
-                        filename=filename
-                    )
-                else:
-                    caption = msg.caption.html if msg.caption else ""
-            else:
-                caption = msg.caption.html if msg.caption else ""
-
-            reply_markup = msg.reply_markup if DISABLE_CHANNEL_BUTTON else None
-
-            # 🌟 SUPER PREMIUM FEATURE: Can forward protected files
-            protect_file = PROTECT_CONTENT and not is_super_premium
-
-            try:
-                copied_msg = await msg.copy(
-                    chat_id=message.from_user.id, 
-                    caption=caption, 
-                    parse_mode=ParseMode.HTML, 
-                    reply_markup=reply_markup, 
-                    protect_content=protect_file  # False for super premium, True for others
-                )
-                codeflix_msgs.append(copied_msg)
-            except FloodWait as e:
-                await asyncio.sleep(e.x)
-                copied_msg = await msg.copy(
-                    chat_id=message.from_user.id, 
-                    caption=caption, 
-                    parse_mode=ParseMode.HTML, 
-                    reply_markup=reply_markup, 
-                    protect_content=protect_file
-                )
-                codeflix_msgs.append(copied_msg)
-            except Exception as e:
-                print(f"Failed to send message: {e}")
-                pass
-
-        # Show special message for super premium users
-        if is_super_premium:
-            await message.reply(
-                "🌟 <b>SUPER PREMIUM USER</b> 🌟\n\n"
-                "✅ You can forward these files!\n"
-                "✅ No verification required\n"
-                "✅ Enjoy unlimited access"
-            )
-
-        if FILE_AUTO_DELETE > 0:
-            notification_msg = await message.reply(
-                f"<b>Tʜɪs Fɪʟᴇ ᴡɪʟʟ ʙᴇ Dᴇʟᴇᴛᴇᴅ ɪɴ  {get_exp_time(FILE_AUTO_DELETE)}. Pʟᴇᴀsᴇ sᴀᴠᴇ ᴏʀ ғᴏʀᴡᴀʀᴅ ɪᴛ ᴛᴏ ʏᴏᴜʀ sᴀᴠᴇᴅ ᴍᴇssᴀɢᴇs ʙᴇғᴏʀᴇ ɪᴛ ɢᴇᴛs Dᴇʟᴇᴛᴇᴅ.</b>"
-            )
-
-            await asyncio.sleep(FILE_AUTO_DELETE)
-
-            for snt_msg in codeflix_msgs:    
-                if snt_msg:
-                    try:    
-                        await snt_msg.delete()  
-                    except Exception as e:
-                        print(f"Error deleting message {snt_msg.id}: {e}")
-
-            try:
-                reload_url = (
-                    f"https://t.me/{client.username}?start={message.command[1]}"
-                    if message.command and len(message.command) > 1
-                    else None
-                )
-                keyboard = InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("ɢᴇᴛ ғɪʟᴇ ᴀɢᴀɪɴ!", url=reload_url)]]
-                ) if reload_url else None
-
-                await notification_msg.edit(
-                    "<b>ʏᴏᴜʀ ᴠɪᴅᴇᴏ / ꜰɪʟᴇ ɪꜱ ꜱᴜᴄᴄᴇꜱꜱꜰᴜʟʟʏ ᴅᴇʟᴇᴛᴇᴅ !!\n\nᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ ᴛᴏ ɢᴇᴛ ʏᴏᴜʀ ᴅᴇʟᴇᴛᴇᴅ ᴠɪᴅᴇᴏ / ꜰɪʟᴇ 👇</b>",
-                    reply_markup=keyboard
-                )
-            except Exception as e:
-                print(f"Error updating notification with 'Get File Again' button: {e}")
-    else:
-        # Show premium badge in start message
-        premium_badge = ""
-        if is_super_premium:
-            premium_badge = "\n\n🌟 <b>SUPER PREMIUM MEMBER</b> 🌟"
-        elif is_premium:
-            premium_badge = "\n\n⭐ <b>PREMIUM MEMBER</b> ⭐"
-
-        reply_markup = InlineKeyboardMarkup(
-            [
-                [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
-                [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
-                [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
-            ]
-        )
-        await message.reply_photo(
-            photo=START_PIC,
-            caption=START_MSG.format(
-                first=message.from_user.first_name,
-                last=message.from_user.last_name,
-                username=None if not message.from_user.username else '@' + message.from_user.username,
-                mention=message.from_user.mention,
-                id=message.from_user.id
-            ) + premium_badge,
-            reply_markup=reply_markup
-        )
-
-        return
-
-
-async def not_joined(client: Client, message: Message):
-    temp = await message.reply("<b><i>Checking Subscription...</i></b>")
-
-    user_id = message.from_user.id
-    buttons = []
-    count = 0
-
+# Reset verify count for all users daily at 00:00 IST
+async def daily_reset_task():
     try:
-        all_channels = await db.show_channels()
-        for total, chat_id in enumerate(all_channels, start=1):
-            mode = await db.get_channel_mode(chat_id)
+        await db.reset_all_verify_counts()
+    except Exception:
+        pass  
 
-            await message.reply_chat_action(ChatAction.TYPING)
+scheduler.add_job(daily_reset_task, "cron", hour=0, minute=0)
+#scheduler.start()
 
-            if not await is_sub(client, user_id, chat_id):
-                try:
-                    if chat_id in chat_data_cache:
-                        data = chat_data_cache[chat_id]
-                    else:
-                        data = await client.get_chat(chat_id)
-                        chat_data_cache[chat_id] = data
 
-                    name = data.title
+name ="""
+ BY CODEFLIX BOTS
+"""
 
-                    if chat_id in invite_links_cache:
-                        link = invite_links_cache[chat_id]
-                    else:
-                        if mode == "on" and not data.username:
-                            invite = await client.create_chat_invite_link(
-                                chat_id=chat_id,
-                                creates_join_request=True
-                            )
-                            link = invite.invite_link
-                        else:
-                            if data.username:
-                                link = f"https://t.me/{data.username}"
-                            else:
-                                invite = await client.create_chat_invite_link(chat_id=chat_id)
-                                link = invite.invite_link
-                        
-                        invite_links_cache[chat_id] = link
+def get_indian_time():
+    """Returns the current time in IST."""
+    ist = pytz.timezone("Asia/Kolkata")
+    return datetime.now(ist)
 
-                    buttons.append([InlineKeyboardButton(text=name, url=link)])
-                    count += 1
-                    await temp.edit(f"<b>{'! ' * count}</b>")
+class Bot(Client):
+    def __init__(self):
+        super().__init__(
+            name="Bot",
+            api_hash=API_HASH,
+            api_id=APP_ID,
+            plugins={
+                "root": "plugins"
+            },
+            workers=TG_BOT_WORKERS,
+            bot_token=TG_BOT_TOKEN
+        )
+        self.LOGGER = LOGGER
 
-                except Exception as e:
-                    print(f"Error with chat {chat_id}: {e}")
-                    return await temp.edit(
-                        f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
-                        f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
-                    )
+    async def start(self):
+        await super().start()
+        scheduler.start()
+        usr_bot_me = await self.get_me()
+        self.uptime = get_indian_time()
 
         try:
-            buttons.append([
-                InlineKeyboardButton(
-                    text='♻️ Tʀʏ Aɢᴀɪɴ',
-                    url=f"https://t.me/{client.username}?start={message.command[1]}"
+            db_channel = await self.get_chat(CHANNEL_ID)
+            self.db_channel = db_channel
+            test = await self.send_message(chat_id = db_channel.id, text = "Test Message")
+            await test.delete()
+        except Exception as e:
+            self.LOGGER(__name__).warning(e)
+            self.LOGGER(__name__).warning(f"Make Sure bot is Admin in DB Channel, and Double check the CHANNEL_ID Value, Current Value {CHANNEL_ID}")
+            self.LOGGER(__name__).info("\nBot Stopped. Join https://t.me/weebs_support for support")
+            sys.exit()
+
+        self.set_parse_mode(ParseMode.HTML)
+        self.LOGGER(__name__).info(f"Bot Running..!\n\nCreated by \nhttps://t.me/weebs_support")
+        self.LOGGER(__name__).info(f"""       
+
+
+  ___ ___  ___  ___ ___ _    _____  _____  ___ _____ ___ 
+ / __/ _ \|   \| __| __| |  |_ _\ \/ / _ )/ _ \_   _/ __|
+| (_| (_) | |) | _|| _|| |__ | | >  <| _ \ (_) || | \__ \
+ \___\___/|___/|___|_| |____|___/_/\_\___/\___/ |_| |___/
+                                                         
+ 
+                                          """)
+
+        self.set_parse_mode(ParseMode.HTML)
+        self.username = usr_bot_me.username
+        self.LOGGER(__name__).info(f"Bot Running..! Made by @Codeflix_Bots")
+        self.LOGGER(__name__).info(f"🌟 Super Premium Feature: ENABLED")   
+
+        # Start Web Server
+        app = web.AppRunner(await web_server())
+        await app.setup()
+        await web.TCPSite(app, "0.0.0.0", PORT).start()
+
+
+        try: 
+            await self.send_message(
+                OWNER_ID, 
+                text = (
+                    f"<b><blockquote>✅ Bᴏᴛ Rᴇsᴛᴀʀᴛᴇᴅ Sᴜᴄᴄᴇssғᴜʟʟʏ</blockquote></b>\n\n"
+                    f"🤖 Bot: @{self.username}\n"
+                    f"⏰ Time: {get_indian_time().strftime('%Y-%m-%d %H:%M:%S IST')}\n\n"
+                    f"🔧 Features Active:\n"
+                    f"✅ Regular Premium\n"
+                    f"✅ Super Premium (Forward Protection Bypass)\n"
+                    f"✅ Auto-Delete\n"
+                    f"✅ Force Subscribe\n"
+                    f"✅ Verification System\n\n"
+                    f"Made by @Codeflix_Bots"
                 )
-            ])
-        except IndexError:
+            )
+        except: 
             pass
 
-        await message.reply_photo(
-            photo=FORCE_PIC,
-            caption=FORCE_MSG.format(
-                first=message.from_user.first_name,
-                last=message.from_user.last_name,
-                username=None if not message.from_user.username else '@' + message.from_user.username,
-                mention=message.from_user.mention,
-                id=message.from_user.id
-            ),
-            reply_markup=InlineKeyboardMarkup(buttons)
-        )
+    async def stop(self, *args):
+        await super().stop()
+        self.LOGGER(__name__).info("Bot stopped.")
 
-        await temp.delete()
+    def run(self):
+        """Run the bot."""
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self.start())
+        self.LOGGER(__name__).info("Bot is now running. Thanks to @rohit_1888")
+        try:
+            loop.run_forever()
+        except KeyboardInterrupt:
+            self.LOGGER(__name__).info("Shutting down...")
+        finally:
+            loop.run_until_complete(self.stop())
 
-    except Exception as e:
-        print(f"Final Error: {e}")
-        await temp.edit(
-            f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
-            f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
-        )
