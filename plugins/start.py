@@ -27,6 +27,27 @@ TUT_VID = f"{TUT_VID}"
 chat_data_cache = {}
 invite_links_cache = {}
 
+
+# ========== HELPER FUNCTION: GET FILENAME FROM ANY MEDIA TYPE ==========
+def get_media_filename(msg):
+    """Get filename from any media type"""
+    if msg.document:
+        return msg.document.file_name
+    elif msg.video:
+        return getattr(msg.video, 'file_name', 'video.mp4')
+    elif msg.audio:
+        return getattr(msg.audio, 'file_name', 'audio.mp3')
+    elif msg.photo:
+        return 'photo.jpg'
+    elif msg.animation:
+        return 'animation.gif'
+    elif msg.voice:
+        return 'voice.ogg'
+    elif msg.video_note:
+        return 'video_note.mp4'
+    return None
+
+
 @Bot.on_message(filters.command('start') & filters.private)
 async def start_command(client: Client, message: Message):
     user_id = message.from_user.id
@@ -128,9 +149,19 @@ async def start_command(client: Client, message: Message):
 
         codeflix_msgs = []
         for msg in messages:
-            caption = (CUSTOM_CAPTION.format(previouscaption="" if not msg.caption else msg.caption.html, 
-                                             filename=msg.document.file_name) if bool(CUSTOM_CAPTION) and bool(msg.document)
-                       else ("" if not msg.caption else msg.caption.html))
+            # ========== IMPROVED CAPTION HANDLING - SUPPORTS ALL MEDIA ==========
+            if CUSTOM_CAPTION:
+                filename = get_media_filename(msg)
+                if filename:
+                    previous_caption = msg.caption.html if msg.caption else ""
+                    caption = CUSTOM_CAPTION.format(
+                        previouscaption=previous_caption,
+                        filename=filename
+                    )
+                else:
+                    caption = msg.caption.html if msg.caption else ""
+            else:
+                caption = msg.caption.html if msg.caption else ""
 
             reply_markup = msg.reply_markup if DISABLE_CHANNEL_BUTTON else None
 
