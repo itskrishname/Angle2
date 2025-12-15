@@ -30,6 +30,10 @@ async def settings_main(client: Client, query: CallbackQuery):
     admin_ids = await db.get_all_admins()
     total_admins = len(admin_ids)
     
+    # Get ban user count
+    ban_users = await db.get_ban_users()
+    total_banned = len(ban_users)
+    
     auto_del_timer = await db.get_del_timer()
     
     # Get settings from DB
@@ -38,22 +42,24 @@ async def settings_main(client: Client, query: CallbackQuery):
     shortner_url = settings_data.get('shortner_url', 'ɴᴏᴛ sᴇᴛ')
     tutorial_link = settings_data.get('tutorial_link', 'ɴᴏᴛ sᴇᴛ')
     
-    msg = f"""<blockquote>✦ sᴇᴛᴛɪɴɢs ᴏғ @{client.username}</blockquote>
+    msg = f"""<b>✦ sᴇᴛᴛɪɴɢs ᴏғ @{client.username}</b>
 
-›› **ꜰsᴜʙ ᴄʜᴀɴɴᴇʟs:** `{total_fsub}` (ʀᴇǫᴜᴇsᴛ: {request_enabled})
-›› **ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ ᴛɪᴍᴇʀ:** `{auto_del_timer}` seconds
-›› **ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ:** `{protect_status}`
-›› **ᴀᴅᴍɪɴs:** `{total_admins}`
-›› **sʜᴏʀᴛɴᴇʀ ᴜʀʟ:** `{shortner_url}`
-›› **ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:** `{tutorial_link}`
+<b>ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛs:</b>
+• <b>ꜰsᴜʙ ᴄʜᴀɴɴᴇʟs:</b> <code>{total_fsub}</code> (ʀᴇǫᴜᴇsᴛ: {request_enabled})
+• <b>ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ ᴛɪᴍᴇʀ:</b> <code>{auto_del_timer}</code> seconds
+• <b>ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ:</b> <code>{protect_status}</code>
+• <b>ᴀᴅᴍɪɴs:</b> <code>{total_admins}</code>
+• <b>ʙᴀɴɴᴇᴅ ᴜsᴇʀs:</b> <code>{total_banned}</code>
+• <b>sʜᴏʀᴛɴᴇʀ ᴜʀʟ:</b> <code>{shortner_url}</code>
+• <b>ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:</b> <code>{tutorial_link}</code>
 
-__ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ʙᴏᴛ sᴇᴛᴛɪɴɢs!__
-"""
+<i>ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ʙᴏᴛ sᴇᴛᴛɪɴɢs!</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('ꜰsᴜʙ ᴄʜᴀɴɴᴇʟs', 'settings_fsub'), InlineKeyboardButton('ᴀᴅᴍɪɴs', 'settings_admins')],
-        [InlineKeyboardButton('ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ', 'settings_auto_del'), InlineKeyboardButton('ᴘʜᴏᴛᴏs', 'settings_photos')],
-        [InlineKeyboardButton('ʜᴏᴍᴇ', 'start'), InlineKeyboardButton('›› ɴᴇxᴛ', 'settings_page_2')]
+        [InlineKeyboardButton('ꜰsᴜʙ ᴄʜᴀɴɴᴇʟs', callback_data='settings_fsub'), InlineKeyboardButton('ᴀᴅᴍɪɴs', callback_data='settings_admins')],
+        [InlineKeyboardButton('ʙᴀɴ ᴜsᴇʀs', callback_data='settings_bans'), InlineKeyboardButton('ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ', callback_data='settings_auto_del')],
+        [InlineKeyboardButton('ᴘʜᴏᴛᴏs', callback_data='settings_photos'), InlineKeyboardButton('›› ɴᴇxᴛ', callback_data='settings_page_2')],
+        [InlineKeyboardButton('ʜᴏᴍᴇ', callback_data='start'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -76,18 +82,18 @@ async def settings_page_2(client: Client, query: CallbackQuery):
     protect_status = "✓ ᴛʀᴜᴇ" if settings_data.get('protect_content', True) else "✗ ꜰᴀʟsᴇ"
     shortner_enabled = "✓ ᴏɴ" if settings_data.get('shortner_enabled', True) else "✗ ᴏꜰꜰ"
     
-    msg = f"""<blockquote>✦ sᴇᴛᴛɪɴɢs ᴘᴀɢᴇ 2</blockquote>
+    msg = f"""<b>✦ sᴇᴛᴛɪɴɢs ᴘᴀɢᴇ 2</b>
 
-›› **ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ:** `{protect_status}`
-›› **sʜᴏʀᴛɴᴇʀ sᴛᴀᴛᴜs:** `{shortner_enabled}`
+<b>ᴀᴅᴠᴀɴᴄᴇᴅ sᴇᴛᴛɪɴɢs:</b>
+• <b>ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ:</b> <code>{protect_status}</code>
+• <b>sʜᴏʀᴛɴᴇʀ sᴛᴀᴛᴜs:</b> <code>{shortner_enabled}</code>
 
-__ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ᴀᴅᴠᴀɴᴄᴇᴅ sᴇᴛᴛɪɴɢs!__
-"""
+<i>ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ᴀᴅᴠᴀɴᴄᴇᴅ sᴇᴛᴛɪɴɢs!</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ', 'settings_protect'), InlineKeyboardButton('sʜᴏʀᴛɴᴇʀ', 'settings_shortner')],
-        [InlineKeyboardButton('ᴍᴇssᴀɢᴇs', 'settings_messages'), InlineKeyboardButton('ᴘʜᴏᴛᴏs', 'settings_photos')],
-        [InlineKeyboardButton('‹ ᴘʀᴇᴠ', 'settings'), InlineKeyboardButton('ʜᴏᴍᴇ', 'start')]
+        [InlineKeyboardButton('ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ', callback_data='settings_protect'), InlineKeyboardButton('sʜᴏʀᴛɴᴇʀ', callback_data='settings_shortner')],
+        [InlineKeyboardButton('ᴍᴇssᴀɢᴇs', callback_data='settings_messages'), InlineKeyboardButton('ᴘʜᴏᴛᴏs', callback_data='settings_photos')],
+        [InlineKeyboardButton('‹ ᴘʀᴇᴠ', callback_data='settings'), InlineKeyboardButton('ʜᴏᴍᴇ', callback_data='start'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -112,26 +118,25 @@ async def settings_fsub(client: Client, query: CallbackQuery):
                 chat = await client.get_chat(ch_id)
                 mode = await db.get_channel_mode(ch_id)
                 request_status = "✓ ʀᴇǫᴜᴇsᴛ" if mode == "on" else "✗ ʀᴇǫᴜᴇsᴛ"
-                channel_list.append(f"• `{chat.title}` (`{ch_id}`) - {request_status}")
+                channel_list.append(f"• <code>{chat.title}</code> (<code>{ch_id}</code>) - {request_status}")
             except:
-                channel_list.append(f"• `{ch_id}` - ᴜɴᴀᴠᴀɪʟᴀʙʟᴇ")
+                channel_list.append(f"• <code>{ch_id}</code> - ᴜɴᴀᴠᴀɪʟᴀʙʟᴇ")
         
         channels_display = "\n".join(channel_list)
     else:
-        channels_display = "_ɴᴏ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ ᴄʜᴀɴɴᴇʟs ᴄᴏɴғɪɢᴜʀᴇᴅ_"
+        channels_display = "<i>ɴᴏ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ ᴄʜᴀɴɴᴇʟs ᴄᴏɴғɪɢᴜʀᴇᴅ</i>"
     
-    msg = f"""<blockquote>✦ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ sᴇᴛᴛɪɴɢs</blockquote>
+    msg = f"""<b>✦ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ sᴇᴛᴛɪɴɢs</b>
 
-›› **ᴄᴏɴғɪɢᴜʀᴇᴅ ᴄʜᴀɴɴᴇʟs:**
+<b>ᴄᴏɴғɪɢᴜʀᴇᴅ ᴄʜᴀɴɴᴇʟs:</b>
 {channels_display}
 
-__ᴜsᴇ /addchnl ᴛᴏ ᴀᴅᴅ ɴᴇᴡ ᴄʜᴀɴɴᴇʟs__
-__ᴜsᴇ /delchnl ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴄʜᴀɴɴᴇʟs__
-__ᴜsᴇ /fsub_mode ᴛᴏ ᴛᴏɢɢʟᴇ ʀᴇǫᴜᴇsᴛ ᴍᴏᴅᴇ__
-"""
+<i>ᴜsᴇ /addchnl ᴛᴏ ᴀᴅᴅ ɴᴇᴡ ᴄʜᴀɴɴᴇʟs
+ᴜsᴇ /delchnl ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴄʜᴀɴɴᴇʟs
+ᴜsᴇ /fsub_mode ᴛᴏ ᴛᴏɢɢʟᴇ ʀᴇǫᴜᴇsᴛ ᴍᴏᴅᴇ</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings')]
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -149,22 +154,60 @@ async def settings_admins(client: Client, query: CallbackQuery):
     admin_ids = await db.get_all_admins()
     
     if admin_ids:
-        admin_list = "\n".join([f"• `{admin_id}`" for admin_id in admin_ids])
+        admin_list = "\n".join([f"• <code>{admin_id}</code>" for admin_id in admin_ids])
     else:
-        admin_list = "_ɴᴏ ᴀᴅᴍɪɴs ᴀᴅᴅᴇᴅ_"
+        admin_list = "<i>ɴᴏ ᴀᴅᴍɪɴs ᴀᴅᴅᴇᴅ</i>"
     
-    msg = f"""<blockquote>✦ ᴀᴅᴍɪɴ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</blockquote>
+    msg = f"""<b>✦ ᴀᴅᴍɪɴ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>
 
-›› **ᴄᴜʀʀᴇɴᴛ ᴀᴅᴍɪɴs:** `{len(admin_ids)}`
+<b>ᴄᴜʀʀᴇɴᴛ ᴀᴅᴍɪɴs:</b> <code>{len(admin_ids)}</code>
 
 {admin_list}
 
-__ᴜsᴇ /add_admin ᴛᴏ ᴀᴅᴅ ɴᴇᴡ ᴀᴅᴍɪɴs__
-__ᴜsᴇ /deladmin ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴀᴅᴍɪɴs__
-"""
+<i>ᴜsᴇ /add_admin ᴛᴏ ᴀᴅᴅ ɴᴇᴡ ᴀᴅᴍɪɴs
+ᴜsᴇ /deladmin ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴀᴅᴍɪɴs
+ᴜsᴇ /admins ᴛᴏ ᴠɪᴇᴡ ᴀʟʟ ᴀᴅᴍɪɴs</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings')]
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
+    ])
+    
+    await query.message.edit_text(msg, reply_markup=reply_markup)
+
+#===============================================================#
+
+@Client.on_callback_query(filters.regex("^settings_bans$"), group=0)
+async def settings_bans(client: Client, query: CallbackQuery):
+    user_id = query.from_user.id
+    admin_ids = await db.get_all_admins()
+    if user_id != OWNER_ID and user_id not in admin_ids:
+        return await query.answer('✗ ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴜsᴇ ᴛʜɪs!', show_alert=True)
+    
+    await query.answer()
+    
+    ban_users = await db.get_ban_users()
+    
+    if ban_users:
+        # Show only first 10 banned users
+        ban_list = "\n".join([f"• <code>{ban_id}</code>" for ban_id in list(ban_users)[:10]])
+        if len(ban_users) > 10:
+            ban_list += f"\n\n<i>... and {len(ban_users) - 10} more</i>"
+    else:
+        ban_list = "<i>ɴᴏ ʙᴀɴɴᴇᴅ ᴜsᴇʀs</i>"
+    
+    msg = f"""<b>✦ ʙᴀɴ ᴜsᴇʀ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>
+
+<b>ᴛᴏᴛᴀʟ ʙᴀɴɴᴇᴅ:</b> <code>{len(ban_users)}</code>
+
+<b>ʙᴀɴɴᴇᴅ ᴜsᴇʀs:</b>
+{ban_list}
+
+<i>ᴜsᴇ /ban ᴛᴏ ʙᴀɴ ᴜsᴇʀs
+ᴜsᴇ /unban ᴛᴏ ᴜɴʙᴀɴ ᴜsᴇʀs
+ᴜsᴇ /banlist ᴛᴏ ᴠɪᴇᴡ ᴀʟʟ ʙᴀɴɴᴇᴅ ᴜsᴇʀs</i>"""
+    
+    reply_markup = InlineKeyboardMarkup([
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -182,18 +225,17 @@ async def settings_auto_del(client: Client, query: CallbackQuery):
     
     current_timer = await db.get_del_timer()
     
-    msg = f"""<blockquote>✦ ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ sᴇᴛᴛɪɴɢs</blockquote>
+    msg = f"""<b>✦ ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ sᴇᴛᴛɪɴɢs</b>
 
-›› **ᴄᴜʀʀᴇɴᴛ ᴛɪᴍᴇʀ:** `{current_timer}` seconds
+<b>ᴄᴜʀʀᴇɴᴛ ᴛɪᴍᴇʀ:</b> <code>{current_timer}</code> seconds
 
-__ᴜsᴇ /dlt_time <seconds> ᴛᴏ ᴜᴘᴅᴀᴛᴇ__
-__ᴜsᴇ /check_dlt_time ᴛᴏ ᴄʜᴇᴄᴋ ᴄᴜʀʀᴇɴᴛ ᴛɪᴍᴇʀ__
+<i>ᴜsᴇ /dlt_time &lt;seconds&gt; ᴛᴏ ᴜᴘᴅᴀᴛᴇ
+ᴜsᴇ /check_dlt_time ᴛᴏ ᴄʜᴇᴄᴋ ᴄᴜʀʀᴇɴᴛ ᴛɪᴍᴇʀ</i>
 
-**ᴇxᴀᴍᴘʟᴇ:** `/dlt_time 300` (5 minutes)
-"""
+<b>ᴇxᴀᴍᴘʟᴇ:</b> <code>/dlt_time 300</code> (5 minutes)"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings')]
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -215,18 +257,17 @@ async def settings_protect(client: Client, query: CallbackQuery):
     status_text = "✓ ᴇɴᴀʙʟᴇᴅ" if current_status else "✗ ᴅɪsᴀʙʟᴇᴅ"
     toggle_text = "✗ ᴅɪsᴀʙʟᴇ" if current_status else "✓ ᴇɴᴀʙʟᴇ"
     
-    msg = f"""<blockquote>✦ ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ sᴇᴛᴛɪɴɢs</blockquote>
+    msg = f"""<b>✦ ᴘʀᴏᴛᴇᴄᴛ ᴄᴏɴᴛᴇɴᴛ sᴇᴛᴛɪɴɢs</b>
 
-›› **ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs:** {status_text}
+<b>ᴄᴜʀʀᴇɴᴛ sᴛᴀᴛᴜs:</b> {status_text}
 
-**ɴᴏᴛᴇ:** 
+<b>ɴᴏᴛᴇ:</b> 
 • sᴜᴘᴇʀ ᴘʀᴇᴍɪᴜᴍ ᴜsᴇʀs ᴄᴀɴ ᴀʟᴡᴀʏs ꜰᴏʀᴡᴀʀᴅ ꜰɪʟᴇs
-• ʀᴇɢᴜʟᴀʀ ᴜsᴇʀs ᴡɪʟʟ ʙᴇ ʀᴇsᴛʀɪᴄᴛᴇᴅ ɪꜰ ᴇɴᴀʙʟᴇᴅ
-"""
+• ʀᴇɢᴜʟᴀʀ ᴜsᴇʀs ᴡɪʟʟ ʙᴇ ʀᴇsᴛʀɪᴄᴛᴇᴅ ɪꜰ ᴇɴᴀʙʟᴇᴅ"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton(f'• {toggle_text} •', 'toggle_protect')],
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_page_2')]
+        [InlineKeyboardButton(f'• {toggle_text} •', callback_data='toggle_protect')],
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_page_2'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
