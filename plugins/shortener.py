@@ -6,6 +6,7 @@ from database.database import db
 import requests
 import random
 import string
+import asyncio
 
 #===============================================================#
 
@@ -154,10 +155,9 @@ async def update_shortner(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ᴛʀʏ ᴀɢᴀɪɴ.</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_shortner(client, query)
 
 #===============================================================#
 
@@ -205,10 +205,9 @@ async def set_tutorial(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_shortner'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_shortner(client, query)
 
 #===============================================================#
 
