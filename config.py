@@ -6,31 +6,31 @@ from logging.handlers import RotatingFileHandler
 #rohit_1888 on Tg
 #--------------------------------------------
 #Bot token @Botfather
-TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "8256404708:AAGcXV_GlSPBCzsSIDRyR_52CR03fnFoqkw")
+TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "8417356865:AAHV1GEeeT7Gq9tVNrANRv-hiFD1OV8gwrA")
 APP_ID = int(os.environ.get("APP_ID", "27570787")) 
 API_HASH = os.environ.get("API_HASH", "f5e4d37759af94d4efc2dfb58b30af39") 
 #--------------------------------------------
 LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "-1001234567890"))
-CHANNEL_ID = int(os.environ.get("CHANNEL_ID", "-1003290096463")) 
-OWNER = os.environ.get("OWNER", "Sexy_sakshii")
-OWNER_ID = int(os.environ.get("OWNER_ID", "8238941133"))
+CHANNEL_ID = int(os.environ.get("CHANNEL_ID", "-1003249797203")) 
+OWNER = os.environ.get("OWNER", "Yae_N_Miko")
+OWNER_ID = int(os.environ.get("OWNER_ID", "8136381258"))
 #--------------------------------------------
-PORT = os.environ.get("PORT", "5931")
+PORT = os.environ.get("PORT", "5932")
 #--------------------------------------------
-DB_URI = os.environ.get("DATABASE_URL", "mongodb+srv://Test:aloksingh@cluster0.iomykdc.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
-DB_NAME = os.environ.get("DATABASE_NAME", "Cluooo")
+DB_URI = os.environ.get("DATABASE_URL", "mongodb+srv://Angle:Aloksingh@angle.be47a1n.mongodb.net/?appName=Angle")
+DB_NAME = os.environ.get("DATABASE_NAME", "Angle")
 #--------------------------------------------
-BAN_SUPPORT = os.environ.get("BAN_SUPPORT", "https://t.me/CodeflixSupport")
+BAN_SUPPORT = os.environ.get("BAN_SUPPORT", "https://t.me/+XfBW6bKG0CYyMjFh")
 TG_BOT_WORKERS = int(os.environ.get("TG_BOT_WORKERS", "200"))
 #--------------------------------------------
-START_PIC = os.environ.get("START_PIC", "https://telegra.ph/file/ec17880d61180d3312d6a.jpg")
-FORCE_PIC = os.environ.get("FORCE_PIC", "https://telegra.ph/file/e292b12890b8b4b9dcbd1.jpg")
+START_PIC = os.environ.get("START_PIC", "https://graph.org/file/314cd3048bb3ba0a06e4f-c42a4d8ea05efd733e.jpg")
+FORCE_PIC = os.environ.get("FORCE_PIC", "https://graph.org/file/314cd3048bb3ba0a06e4f-c42a4d8ea05efd733e.jpg")
 VERIFY_PIC = os.environ.get("VERIFY_PIC", "https://graph.org/file/f8535c081509eb9c0a891-6dc1f4cecca4d9c99c.jpg")
 #--------------------------------------------
-SHORTLINK_URL = os.environ.get("SHORTLINK_URL", "linkshortify.com")
-SHORTLINK_API = os.environ.get("SHORTLINK_API", "d568956721f5beb08837393f7e8efbccffeb1902")
-VERIFY_EXPIRE = int(os.environ.get('VERIFY_EXPIRE', 20)) # Add time in seconds
-TUT_VID = os.environ.get("TUT_VID","https://t.me/hwdownload/3")
+SHORTLINK_URL = os.environ.get("SHORTLINK_URL", "inshorturl.com")
+SHORTLINK_API = os.environ.get("SHORTLINK_API", "2db0df5d72d7cc1c33352097ca4a206f5bc88357")
+VERIFY_EXPIRE = int(os.environ.get('VERIFY_EXPIRE', "43200")) 
+TUT_VID = os.environ.get("TUT_VID","https://t.me/How_To_Take_Tokens/8")
 #--------------------------------------------
 START_MSG = os.environ.get("START_MESSAGE", "<b>ʜᴇʟʟᴏ {mention}\n\n<blockquote> ɪ ᴀᴍ ғɪʟᴇ sᴛᴏʀᴇ ʙᴏᴛ, ɪ ᴄᴀɴ sᴛᴏʀᴇ ᴘʀɪᴠᴀᴛᴇ ғɪʟᴇs ɪɴ sᴘᴇᴄɪғɪᴇᴅ ᴄʜᴀɴɴᴇʟ ᴀɴᴅ ᴏᴛʜᴇʀ ᴜsᴇʀs ᴄᴀɴ ᴀᴄᴄᴇss ɪᴛ ғʀᴏᴍ sᴘᴇᴄɪᴀʟ ʟɪɴᴋ.</blockquote></b>")
 FORCE_MSG = os.environ.get("FORCE_SUB_MESSAGE", "ʜᴇʟʟᴏ {mention}\n\n<b><blockquote>ᴊᴏɪɴ ᴏᴜʀ ᴄʜᴀɴɴᴇʟs ᴀɴᴅ ᴛʜᴇɴ ᴄʟɪᴄᴋ ᴏɴ ʀᴇʟᴏᴀᴅ button ᴛᴏ ɢᴇᴛ ʏᴏᴜʀ ʀᴇǫᴜᴇꜱᴛᴇᴅ ꜰɪʟᴇ.</b></blockquote>")
@@ -59,7 +59,7 @@ CMD_TXT = """<blockquote><b>» ᴀᴅᴍɪɴ ᴄᴏᴍᴍᴀɴᴅs:</b></blockqu
 <b>›› /delreq :</b> Rᴇᴍᴏᴠᴇᴅ ʟᴇғᴛᴏᴠᴇʀ ɴᴏɴ-ʀᴇǫᴜᴇsᴛ ᴜsᴇʀs
 """
 #--------------------------------------------
-CUSTOM_CAPTION = os.environ.get("CUSTOM_CAPTION", "<b>• ʙʏ @nova_flix</b>") 
+CUSTOM_CAPTION = os.environ.get("CUSTOM_CAPTION", "<b>ᴀɴʏ ɪssᴜᴇ ᴄᴏɴᴛᴇᴄᴛ ʜᴇʀᴇ @Angle_Contect_bot\nᴜᴘʟᴏᴀᴅᴇᴅ ʙʏ @My_Self_Yae</b>") 
 PROTECT_CONTENT = True if os.environ.get('PROTECT_CONTENT', "True") == "True" else False 
 #--------------------------------------------
 #Set true if you want Disable your Channel Posts Share button
@@ -67,27 +67,6 @@ DISABLE_CHANNEL_BUTTON = os.environ.get("DISABLE_CHANNEL_BUTTON", None) == 'True
 #--------------------------------------------
 BOT_STATS_TEXT = "<b>BOT UPTIME</b>\n{uptime}"
 USER_REPLY_TEXT = "ʙᴀᴋᴋᴀ ! ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴍʏ ꜱᴇɴᴘᴀɪ!!"
-
-#==========================(BUY PREMIUM)====================#
-
-OWNER_TAG = os.environ.get("OWNER_TAG", "rohit_1888")
-UPI_ID = os.environ.get("UPI_ID", "rohit23pnb@axl")
-QR_PIC = os.environ.get("QR_PIC", "https://telegra.ph/file/3e83c69804826b3cba066-16cffa90cd682570da.jpg")
-SCREENSHOT_URL = os.environ.get("SCREENSHOT_URL", f"t.me/rohit_1888")
-#--------------------------------------------
-#Time and its price
-#7 Days
-PRICE1 = os.environ.get("PRICE1", "0 rs")
-#1 Month
-PRICE2 = os.environ.get("PRICE2", "60 rs")
-#3 Month
-PRICE3 = os.environ.get("PRICE3", "150 rs")
-#6 Month
-PRICE4 = os.environ.get("PRICE4", "280 rs")
-#1 Year
-PRICE5 = os.environ.get("PRICE5", "550 rs")
-
-#===================(END)========================#
 
 LOG_FILE_NAME = "filesharingbot.txt"
 
