@@ -5,7 +5,7 @@ from database.database import db
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings$"))
+@Client.on_callback_query(filters.regex("^settings$"), group=0)
 async def settings_main(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     
@@ -60,7 +60,7 @@ __ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ʏᴏ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_page_2$"))
+@Client.on_callback_query(filters.regex("^settings_page_2$"), group=0)
 async def settings_page_2(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     
@@ -94,7 +94,7 @@ __ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ ᴀᴅᴠᴀɴᴄᴇᴅ s�
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_fsub$"))
+@Client.on_callback_query(filters.regex("^settings_fsub$"), group=0)
 async def settings_fsub(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     admin_ids = await db.get_all_admins()
@@ -138,7 +138,7 @@ __ᴜsᴇ /fsub_mode ᴛᴏ ᴛᴏɢɢʟᴇ ʀᴇǫᴜᴇsᴛ ᴍᴏᴅᴇ__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_admins$"))
+@Client.on_callback_query(filters.regex("^settings_admins$"), group=0)
 async def settings_admins(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -171,7 +171,7 @@ __ᴜsᴇ /deladmin ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴀᴅᴍɪɴs__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_auto_del$"))
+@Client.on_callback_query(filters.regex("^settings_auto_del$"), group=0)
 async def settings_auto_del(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     admin_ids = await db.get_all_admins()
@@ -200,7 +200,7 @@ __ᴜsᴇ /check_dlt_time ᴛᴏ ᴄʜᴇᴄᴋ ᴄᴜʀʀᴇɴᴛ ᴛɪᴍᴇʀ
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_protect$"))
+@Client.on_callback_query(filters.regex("^settings_protect$"), group=0)
 async def settings_protect(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -233,7 +233,7 @@ async def settings_protect(client: Client, query: CallbackQuery):
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^toggle_protect$"))
+@Client.on_callback_query(filters.regex("^toggle_protect$"), group=0)
 async def toggle_protect(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
