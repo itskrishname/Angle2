@@ -23,24 +23,24 @@ from pytz import timezone
 BAN_SUPPORT = f"{BAN_SUPPORT}"
 TUT_VID = f"{TUT_VID}"
 
+chat_data_cache = {}
+invite_links_cache = {}
+
 @Bot.on_message(filters.command('start') & filters.private)
 async def start_command(client: Client, message: Message):
     user_id = message.from_user.id
     id = message.from_user.id
     is_premium = await is_premium_user(id)
 
-    # Add user if not already present
     if not await db.present_user(user_id):
         try:
             await db.add_user(user_id)
         except:
             pass
 
-    # ✅ Check Force Subscription
     if not await is_subscribed(client, user_id):
         return await not_joined(client, message)
 
-    # Check if user is banned
     banned_users = await db.get_ban_users()
     if user_id in banned_users:
         return await message.reply_text(
@@ -51,12 +51,10 @@ async def start_command(client: Client, message: Message):
             )
         )
 
-    # File auto-delete time in seconds
     FILE_AUTO_DELETE = await db.get_del_timer()
 
     text = message.text
     if len(text) > 7:
-        # Token verification 
         verify_status = await db.get_verify_status(id)
 
         if SHORTLINK_URL or SHORTLINK_API:
@@ -197,9 +195,6 @@ async def start_command(client: Client, message: Message):
         return
 
 
-# Create a global dictionary to store chat data
-chat_data_cache = {}
-
 async def not_joined(client: Client, message: Message):
     temp = await message.reply("<b><i>Checking Subscription...</i></b>")
 
@@ -216,7 +211,6 @@ async def not_joined(client: Client, message: Message):
 
             if not await is_sub(client, user_id, chat_id):
                 try:
-                    # Cache chat info
                     if chat_id in chat_data_cache:
                         data = chat_data_cache[chat_id]
                     else:
@@ -225,23 +219,23 @@ async def not_joined(client: Client, message: Message):
 
                     name = data.title
 
-                    # Generate proper invite link based on the mode
-                    if mode == "on" and not data.username:
-                        invite = await client.create_chat_invite_link(
-                            chat_id=chat_id,
-                            creates_join_request=True,
-                            expire_date=datetime.utcnow() + timedelta(seconds=FSUB_LINK_EXPIRY) if FSUB_LINK_EXPIRY else None
-                            )
-                        link = invite.invite_link
-
+                    if chat_id in invite_links_cache:
+                        link = invite_links_cache[chat_id]
                     else:
-                        if data.username:
-                            link = f"https://t.me/{data.username}"
-                        else:
+                        if mode == "on" and not data.username:
                             invite = await client.create_chat_invite_link(
                                 chat_id=chat_id,
-                                expire_date=datetime.utcnow() + timedelta(seconds=FSUB_LINK_EXPIRY) if FSUB_LINK_EXPIRY else None)
+                                creates_join_request=True
+                            )
                             link = invite.invite_link
+                        else:
+                            if data.username:
+                                link = f"https://t.me/{data.username}"
+                            else:
+                                invite = await client.create_chat_invite_link(chat_id=chat_id)
+                                link = invite.invite_link
+                        
+                        invite_links_cache[chat_id] = link
 
                     buttons.append([InlineKeyboardButton(text=name, url=link)])
                     count += 1
@@ -254,7 +248,6 @@ async def not_joined(client: Client, message: Message):
                         f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
                     )
 
-        # Retry Button
         try:
             buttons.append([
                 InlineKeyboardButton(
@@ -290,15 +283,10 @@ async def not_joined(client: Client, message: Message):
 @Bot.on_message(filters.command('myplan') & filters.private)
 async def check_plan(client: Client, message: Message):
     user_id = message.from_user.id
-
-    # Get the premium status of the user
     status_message = await check_user_plan(user_id)
-
-    # Send the response message to the user
     await message.reply(status_message)
 
 
-# Command to add premium user
 @Bot.on_message(filters.command('addpremium') & filters.private & admin)
 async def add_premium_user_command(client, msg):
     if len(msg.command) != 4:
@@ -323,16 +311,13 @@ async def add_premium_user_command(client, msg):
         time_value = int(msg.command[2])
         time_unit = msg.command[3].lower()
 
-        # Call add_premium function
         expiration_time = await add_premium(user_id, time_value, time_unit)
 
-        # Notify the admin
         await msg.reply_text(
             f"✅ User `{user_id}` added as a premium user for {time_value} {time_unit}.\n"
             f"Expiration Time: `{expiration_time}`"
         )
 
-        # Notify the user
         await client.send_message(
             chat_id=user_id,
             text=(
@@ -348,7 +333,6 @@ async def add_premium_user_command(client, msg):
         await msg.reply_text(f"⚠️ An error occurred: `{str(e)}`")
 
 
-# Command to remove premium user
 @Bot.on_message(filters.command('remove_premium') & filters.private & admin)
 async def pre_remove_user(client: Client, msg: Message):
     if len(msg.command) != 2:
@@ -362,41 +346,30 @@ async def pre_remove_user(client: Client, msg: Message):
         await msg.reply_text("user_id must be an integer or not available in database.")
 
 
-# Command to list active premium users
 @Bot.on_message(filters.command('premium_users') & filters.private & admin)
 async def list_premium_users_command(client, message):
-    # Define IST timezone
     ist = timezone("Asia/Kolkata")
-
-    # Retrieve all users from the collection
     premium_users_cursor = collection.find({})
     premium_user_list = ['Active Premium Users in database:']
     current_time = datetime.now(ist)
 
-    # Use async for to iterate over the async cursor
     async for user in premium_users_cursor:
         user_id = user["user_id"]
         expiration_timestamp = user["expiration_timestamp"]
 
         try:
-            # Convert expiration_timestamp to a timezone-aware datetime object in IST
             expiration_time = datetime.fromisoformat(expiration_timestamp).astimezone(ist)
-
-            # Calculate remaining time
             remaining_time = expiration_time - current_time
 
             if remaining_time.total_seconds() <= 0:
-                # Remove expired users from the database
                 await collection.delete_one({"user_id": user_id})
                 continue
 
-            # If not expired, retrieve user info
             user_info = await client.get_users(user_id)
             username = user_info.username if user_info.username else "No Username"
             first_name = user_info.first_name
             mention = user_info.mention
 
-            # Calculate days, hours, minutes, seconds left
             days, hours, minutes, seconds = (
                 remaining_time.days,
                 remaining_time.seconds // 3600,
@@ -405,7 +378,6 @@ async def list_premium_users_command(client, message):
             )
             expiry_info = f"{days}d {hours}h {minutes}m {seconds}s left"
 
-            # Add user details to the list
             premium_user_list.append(
                 f"UserID: <code>{user_id}</code>\n"
                 f"User: @{username}\n"
