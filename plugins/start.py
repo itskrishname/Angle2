@@ -145,13 +145,26 @@ async def start_command(client: Client, message: Message):
         finally:
             await temp_msg.delete()
 
+        # Get settings from database
+        settings_data = await db.get_bot_settings()
+        custom_caption_db = settings_data.get('custom_caption', 'ɴᴏᴛ sᴇᴛ')
+        protect_content_db = settings_data.get('protect_content', True)
+
         codeflix_msgs = []
         for msg in messages:
-            if CUSTOM_CAPTION:
+            # Use database caption if set, otherwise fallback to config
+            if custom_caption_db != 'ɴᴏᴛ sᴇᴛ':
+                caption_template = custom_caption_db
+            elif CUSTOM_CAPTION:
+                caption_template = CUSTOM_CAPTION
+            else:
+                caption_template = None
+
+            if caption_template:
                 filename = get_media_filename(msg)
                 if filename:
                     previous_caption = msg.caption.html if msg.caption else ""
-                    caption = CUSTOM_CAPTION.format(
+                    caption = caption_template.format(
                         previouscaption=previous_caption,
                         filename=filename
                     )
@@ -162,7 +175,8 @@ async def start_command(client: Client, message: Message):
 
             reply_markup = msg.reply_markup if DISABLE_CHANNEL_BUTTON else None
 
-            protect_file = PROTECT_CONTENT and not is_super_premium
+            # Use database protect_content if available, otherwise config
+            protect_file = protect_content_db and not is_super_premium
 
             try:
                 copied_msg = await msg.copy(
@@ -224,15 +238,35 @@ async def start_command(client: Client, message: Message):
         elif is_premium:
             premium_badge = "\n\n⭐ <b>PREMIUM MEMBER</b> ⭐"
 
-        reply_markup = InlineKeyboardMarkup(
-            [
-                [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
-                [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
-                [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
-            ]
-        )
+        # Load start pic from database if set
+        settings_data = await db.get_bot_settings()
+        start_pic_db = settings_data.get('start_pic', 'ɴᴏᴛ sᴇᴛ')
+        start_pic = start_pic_db if start_pic_db != 'ɴᴏᴛ sᴇᴛ' else START_PIC
+
+        # Check if user is admin or owner for settings button
+        admin_ids = await db.get_all_admins()
+        is_admin = user_id == OWNER_ID or user_id in admin_ids
+
+        if is_admin:
+            reply_markup = InlineKeyboardMarkup(
+                [
+                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
+                    [InlineKeyboardButton("⚙️ sᴇᴛᴛɪɴɢs", callback_data="settings")],
+                    [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
+                    [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
+                ]
+            )
+        else:
+            reply_markup = InlineKeyboardMarkup(
+                [
+                    [InlineKeyboardButton("• ᴄʜᴀɴɴᴇʟs •", url="https://t.me/Movies8777")],
+                    [InlineKeyboardButton("• ʙᴜʏ ᴘʀᴇᴍɪᴜᴍ •", callback_data="premium")],
+                    [InlineKeyboardButton("• ᴄʟᴏsᴇ •", callback_data="close")]
+                ]
+            )
+
         await message.reply_photo(
-            photo=START_PIC,
+            photo=start_pic,
             caption=START_MSG.format(
                 first=message.from_user.first_name,
                 last=message.from_user.last_name,
@@ -309,8 +343,13 @@ async def not_joined(client: Client, message: Message):
         except IndexError:
             pass
 
+        # Load force pic from database if set
+        settings_data = await db.get_bot_settings()
+        force_pic_db = settings_data.get('force_pic', 'ɴᴏᴛ sᴇᴛ')
+        force_pic = force_pic_db if force_pic_db != 'ɴᴏᴛ sᴇᴛ' else FORCE_PIC
+
         await message.reply_photo(
-            photo=FORCE_PIC,
+            photo=force_pic,
             caption=FORCE_MSG.format(
                 first=message.from_user.first_name,
                 last=message.from_user.last_name,
