@@ -3,6 +3,7 @@ from pyrogram.types import CallbackQuery, InlineKeyboardMarkup, InlineKeyboardBu
 from pyrogram.errors.pyromod import ListenerTimeout
 from config import OWNER_ID
 from database.database import db
+import asyncio
 
 #===============================================================#
 
@@ -108,10 +109,9 @@ async def update_start_pic(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_photos(client, query)
 
 #===============================================================#
 
@@ -174,10 +174,9 @@ async def update_force_pic(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_photos(client, query)
 
 #===============================================================#
 
@@ -240,10 +239,9 @@ async def update_verify_pic(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_photos(client, query)
 
 #===============================================================#
 
@@ -306,7 +304,6 @@ async def update_qr_pic(client: Client, query: CallbackQuery):
                 reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
             )
     except ListenerTimeout:
-        await query.message.edit_text(
-            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_photos'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
-        )
+        await query.message.edit_text("<b>⏰ ᴛɪᴍᴇᴏᴜᴛ! ʀᴇᴛᴜʀɴɪɴɢ ᴛᴏ sᴇᴛᴛɪɴɢs...</b>")
+        await asyncio.sleep(2)
+        await settings_photos(client, query)
