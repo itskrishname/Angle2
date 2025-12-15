@@ -15,7 +15,7 @@ def generate_random_alphanumeric():
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^settings_shortner$"))
+@Client.on_callback_query(filters.regex("^settings_shortner$"), group=0)
 async def settings_shortner(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     admin_ids = await db.get_all_admins()
@@ -71,7 +71,7 @@ __ᴜsᴇ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ʙᴇʟᴏᴡ ᴛᴏ ᴍᴀɴᴀɢᴇ sᴇ�
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^toggle_shortner$"))
+@Client.on_callback_query(filters.regex("^toggle_shortner$"), group=0)
 async def toggle_shortner(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -93,7 +93,7 @@ async def toggle_shortner(client: Client, query: CallbackQuery):
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^update_shortner$"))
+@Client.on_callback_query(filters.regex("^update_shortner$"), group=0)
 async def update_shortner(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -158,7 +158,7 @@ __sᴇɴᴅ ɴᴇᴡ sᴇᴛᴛɪɴɢs ɪɴ ᴛʜɪs ꜰᴏʀᴍᴀᴛ:__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^set_tutorial$"))
+@Client.on_callback_query(filters.regex("^set_tutorial$"), group=0)
 async def set_tutorial(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     if user_id != OWNER_ID:
@@ -205,7 +205,7 @@ __sᴇɴᴅ ɴᴇᴡ ᴛᴜᴛᴏʀɪᴀʟ ʟɪɴᴋ:__
 
 #===============================================================#
 
-@Client.on_callback_query(filters.regex("^test_shortner$"))
+@Client.on_callback_query(filters.regex("^test_shortner$"), group=0)
 async def test_shortner(client: Client, query: CallbackQuery):
     user_id = query.from_user.id
     admin_ids = await db.get_all_admins()
