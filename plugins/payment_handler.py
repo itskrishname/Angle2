@@ -30,8 +30,8 @@ UPI_ID = "7348433876@mbk"
 OWNER_URL = "https://t.me/Yae_M_Miko"
 OWNER_CHANNEL = "https://t.me/+Fb4d8a2t8xE4NDBl"
 
-# Import user_payment_state from premium.py
-from plugins.premium import user_payment_state
+# ✅ FIXED: Import user_payment_state from payment_state.py
+from plugins.payment_state import user_payment_state
 
 
 # ============== UPI SCREENSHOT HANDLER ==============
