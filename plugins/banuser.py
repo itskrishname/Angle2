@@ -1,15 +1,3 @@
-# Don't Remove Credit @CodeFlix_Bots, @rohit_1888
-# Ask Doubt on telegram @CodeflixSupport
-#
-# Copyright (C) 2025 by Codeflix-Bots@Github, < https://github.com/Codeflix-Bots >.
-#
-# This file is part of < https://github.com/Codeflix-Bots/FileStore > project,
-# and is released under the MIT License.
-# Please see < https://github.com/Codeflix-Bots/FileStore/blob/master/LICENSE >
-#
-# All rights reserved.
-#
-
 import asyncio
 import os
 import random
@@ -26,16 +14,14 @@ from config import *
 from helper_func import *
 from database.database import *
 
-
-
-#BAN-USER-SYSTEM
+# BAN-USER-SYSTEM
 @Bot.on_message(filters.private & filters.command('ban') & admin)
 async def add_banuser(client: Client, message: Message):        
     pro = await message.reply("⏳ <i>Pʀᴏᴄᴇssɪɴɢ ʀᴇǫᴜᴇsᴛ...</i>", quote=True)
     banuser_ids = await db.get_ban_users()
     banusers = message.text.split()[1:]
 
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cʟᴏsᴇ", callback_data="close")]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]])
 
     if not banusers:
         return await pro.edit(
@@ -58,7 +44,7 @@ async def add_banuser(client: Client, message: Message):
             continue
 
         if uid_int in banuser_ids:
-            report += f"⚠️ Aʟʀᴇᴀᴅʏ : <code>{uid_int}</code>\n"
+            report += f"⚠️ Aʟʀᴇᴀᴅʏ ʙᴀɴɴᴇᴅ: <code>{uid_int}</code>\n"
             continue
 
         if len(str(uid_int)) == 10:
@@ -79,7 +65,7 @@ async def delete_banuser(client: Client, message: Message):
     banuser_ids = await db.get_ban_users()
     banusers = message.text.split()[1:]
 
-    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cʟᴏsᴇ", callback_data="close")]])
+    reply_markup = InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]])
 
     if not banusers:
         return await pro.edit(
@@ -103,7 +89,7 @@ async def delete_banuser(client: Client, message: Message):
         try:
             uid_int = int(uid)
         except:
-            report += f"⚠️ Iɴᴀᴠʟɪᴅ ID: <code>{uid}</code>\n"
+            report += f"⚠️ Iɴᴠᴀʟɪᴅ ID: <code>{uid}</code>\n"
             continue
 
         if uid_int in banuser_ids:
@@ -120,7 +106,7 @@ async def get_banuser_list(client: Client, message: Message):
     banuser_ids = await db.get_ban_users()
 
     if not banuser_ids:
-        return await pro.edit("<b>✅ NO ᴜsᴇʀs ɪɴ ᴛʜᴇ ʙᴀɴ Lɪsᴛ.</b>", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cʟᴏsᴇ", callback_data="close")]]))
+        return await pro.edit("<b>✅ NO ᴜsᴇʀs ɪɴ ᴛʜᴇ ʙᴀɴ Lɪsᴛ.</b>", reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]]))
 
     result = "<b>🚫 Bᴀɴɴᴇᴅ Usᴇʀs:</b>\n\n"
     for uid in banuser_ids:
@@ -132,4 +118,4 @@ async def get_banuser_list(client: Client, message: Message):
         except:
             result += f"• <code>{uid}</code> — <i>Could not fetch name</i>\n"
 
-    await pro.edit(result, disable_web_page_preview=True, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("❌ Cʟᴏsᴇ", callback_data="close")]]))
+    await pro.edit(result, disable_web_page_preview=True, reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("✗ ᴄʟᴏsᴇ", callback_data="close")]]))
