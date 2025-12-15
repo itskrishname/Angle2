@@ -48,7 +48,7 @@ class Rohit:
         self.fsub_data = self.database['fsub']   
         self.rqst_fsub_data = self.database['request_forcesub']
         self.rqst_fsub_Channel_data = self.database['request_forcesub_channel']
-        
+        self.bot_settings_data = self.database['bot_settings']  # ✅ NEW COLLECTION
 
 
     # USER DATA
@@ -112,7 +112,6 @@ class Rohit:
         return user_ids
 
 
-
     # AUTO DELETE TIMER SETTINGS
     async def set_del_timer(self, value: int):        
         existing = await self.del_timer_data.find_one({})
@@ -149,7 +148,7 @@ class Rohit:
         return channel_ids
 
     
-# Get current mode of a channel
+    # Get current mode of a channel
     async def get_channel_mode(self, channel_id: int):
         data = await self.fsub_data.find_one({'_id': channel_id})
         return data.get("mode", "off") if data else "off"
@@ -162,9 +161,10 @@ class Rohit:
             upsert=True
         )
 
+
     # REQUEST FORCE-SUB MANAGEMENT
 
-    # Add the user to the set of users for a   specific channel
+    # Add the user to the set of users for a specific channel
     async def req_user(self, channel_id: int, user_id: int):
         try:
             await self.rqst_fsub_Channel_data.update_one(
@@ -199,18 +199,17 @@ class Rohit:
 
     # Method to check if a channel exists using show_channels
     async def reqChannel_exist(self, channel_id: int):
-    # Get the list of all channel IDs from the database
+        # Get the list of all channel IDs from the database
         channel_ids = await self.show_channels()
         #print(f"All channel IDs in the database: {channel_ids}")
 
-    # Check if the given channel_id is in the list of channel IDs
+        # Check if the given channel_id is in the list of channel IDs
         if channel_id in channel_ids:
             #print(f"Channel {channel_id} found in the database.")
             return True
         else:
             #print(f"Channel {channel_id} NOT found in the database.")
             return False
-
 
 
     # VERIFICATION MANAGEMENT
@@ -260,6 +259,50 @@ class Rohit:
         ]
         result = await self.sex_data.aggregate(pipeline).to_list(length=1)
         return result[0]["total"] if result else 0
+
+
+    # ============================================
+    # BOT SETTINGS MANAGEMENT (Persist in MongoDB)
+    # ============================================
+    
+    async def get_bot_settings(self):
+        """Get all bot settings from database"""
+        settings = await self.bot_settings_data.find_one({'_id': 'settings'})
+        if settings:
+            return settings
+        else:
+            # Return default settings if not found
+            default_settings = {
+                '_id': 'settings',
+                'protect_content': True,
+                'shortner_enabled': True,
+                'shortner_url': 'ɴᴏᴛ sᴇᴛ',
+                'shortner_api': 'ɴᴏᴛ sᴇᴛ',
+                'tutorial_link': 'ɴᴏᴛ sᴇᴛ',
+                'start_pic': 'ɴᴏᴛ sᴇᴛ',
+                'force_pic': 'ɴᴏᴛ sᴇᴛ',
+                'verify_pic': 'ɴᴏᴛ sᴇᴛ',
+                'qr_pic': 'ɴᴏᴛ sᴇᴛ',
+                'start_msg': 'ɴᴏᴛ sᴇᴛ',
+                'force_msg': 'ɴᴏᴛ sᴇᴛ',
+                'custom_caption': 'ɴᴏᴛ sᴇᴛ'
+            }
+            # Insert default settings into database
+            await self.bot_settings_data.insert_one(default_settings)
+            return default_settings
+    
+    async def update_bot_setting(self, key: str, value):
+        """Update a specific bot setting in database"""
+        await self.bot_settings_data.update_one(
+            {'_id': 'settings'},
+            {'$set': {key: value}},
+            upsert=True
+        )
+    
+    async def get_bot_setting(self, key: str, default=None):
+        """Get a specific bot setting from database"""
+        settings = await self.get_bot_settings()
+        return settings.get(key, default)
 
 
 db = Rohit(DB_URI, DB_NAME)
