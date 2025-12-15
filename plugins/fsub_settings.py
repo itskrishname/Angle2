@@ -159,7 +159,7 @@ async def remove_fsub_channel(client: Client, query: CallbackQuery):
                 )
             
             for ch_id in all_channels:
-                await db.del_channel(ch_id)
+                await db.rem_channel(ch_id)  # ✅ Changed from del_channel to rem_channel
             
             await res.delete()
             await query.message.edit_text(
@@ -183,7 +183,7 @@ async def remove_fsub_channel(client: Client, query: CallbackQuery):
                     reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_fsub'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
                 )
             
-            await db.del_channel(channel_id)
+            await db.rem_channel(channel_id)  # ✅ Changed from del_channel to rem_channel
             
             await res.delete()
             await query.message.edit_text(
