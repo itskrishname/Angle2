@@ -25,27 +25,26 @@ async def settings_messages(client: Client, query: CallbackQuery):
     force_preview = force_msg[:50] + "..." if len(force_msg) > 50 and force_msg != 'ɴᴏᴛ sᴇᴛ' else force_msg
     caption_preview = custom_caption[:50] + "..." if len(custom_caption) > 50 and custom_caption != 'ɴᴏᴛ sᴇᴛ' else custom_caption
     
-    msg = f"""<blockquote>✦ ᴍᴇssᴀɢᴇ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</blockquote>
+    msg = f"""<b>✦ ᴍᴇssᴀɢᴇ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ</b>
 
-**<u>ᴄᴜʀʀᴇɴᴛ ᴍᴇssᴀɢᴇs:</u>**
+<b>ᴄᴜʀʀᴇɴᴛ ᴍᴇssᴀɢᴇs:</b>
 
-**sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:**
-<pre>{start_preview}</pre>
+<b>sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:</b>
+<code>{start_preview}</code>
 
-**ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ:**
-<pre>{force_preview}</pre>
+<b>ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ:</b>
+<code>{force_preview}</code>
 
-**ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:**
-<pre>{caption_preview}</pre>
+<b>ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:</b>
+<code>{caption_preview}</code>
 
-__ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴍᴇssᴀɢᴇs!__
-"""
+<i>ᴄʟɪᴄᴋ ʙᴇʟᴏᴡ ᴛᴏ ᴜᴘᴅᴀᴛᴇ ᴍᴇssᴀɢᴇs!</i>"""
     
     reply_markup = InlineKeyboardMarkup([
-        [InlineKeyboardButton('• sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ •', 'update_start_msg')],
-        [InlineKeyboardButton('• ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ •', 'update_force_msg')],
-        [InlineKeyboardButton('• ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ •', 'update_caption')],
-        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_page_2')]
+        [InlineKeyboardButton('• sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ •', callback_data='update_start_msg')],
+        [InlineKeyboardButton('• ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ •', callback_data='update_force_msg')],
+        [InlineKeyboardButton('• ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ •', callback_data='update_caption')],
+        [InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_page_2'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]
     ])
     
     await query.message.edit_text(msg, reply_markup=reply_markup)
@@ -60,38 +59,42 @@ async def update_start_msg(client: Client, query: CallbackQuery):
     
     await query.answer()
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:</b>
 
-__sᴇɴᴅ ɴᴇᴡ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:__
+<i>sᴇɴᴅ ɴᴇᴡ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ:</i>
 
-**ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:**
-• `{{mention}}` - User mention
-• `{{first}}` - First name
-• `{{last}}` - Last name
-• `{{username}}` - Username
-• `{{id}}` - User ID
+<b>ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:</b>
+• <code>{{mention}}</code> - User mention
+• <code>{{first}}</code> - First name
+• <code>{{last}}</code> - Last name
+• <code>{{username}}</code> - Username
+• <code>{{id}}</code> - User ID
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-**ꜰᴏʀᴍᴀᴛᴛɪɴɢ:** HTML/Markdown supported
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds
+<b>ꜰᴏʀᴍᴀᴛᴛɪɴɢ:</b> HTML/Markdown supported"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, filters=filters.text, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.text, timeout=60)
         new_msg = res.text
         
         # Update in database
         await db.update_bot_setting('start_msg', new_msg)
         
+        try:
+            await res.delete()
+        except:
+            pass
+        
         await query.message.edit_text(
-            "**✓ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n__ᴘʀᴇᴠɪᴇᴡ:__\n" + new_msg[:200],
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>✓ sᴛᴀʀᴛ ᴍᴇssᴀɢᴇ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<i>ᴘʀᴇᴠɪᴇᴡ:</i>\n" + new_msg[:200],
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -104,35 +107,39 @@ async def update_force_msg(client: Client, query: CallbackQuery):
     
     await query.answer()
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ:</b>
 
-__sᴇɴᴅ ɴᴇᴡ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ ᴍᴇssᴀɢᴇ:__
+<i>sᴇɴᴅ ɴᴇᴡ ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪᴘᴛɪᴏɴ ᴍᴇssᴀɢᴇ:</i>
 
-**ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:**
-• `{{mention}}` - User mention
-• `{{first}}` - First name
+<b>ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:</b>
+• <code>{{mention}}</code> - User mention
+• <code>{{first}}</code> - First name
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-**ꜰᴏʀᴍᴀᴛᴛɪɴɢ:** HTML/Markdown supported
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds
+<b>ꜰᴏʀᴍᴀᴛᴛɪɴɢ:</b> HTML/Markdown supported"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, filters=filters.text, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.text, timeout=60)
         new_msg = res.text
         
         # Update in database
         await db.update_bot_setting('force_msg', new_msg)
         
+        try:
+            await res.delete()
+        except:
+            pass
+        
         await query.message.edit_text(
-            "**✓ ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n__ᴘʀᴇᴠɪᴇᴡ:__\n" + new_msg[:200],
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>✓ ꜰᴏʀᴄᴇ sᴜʙ ᴍᴇssᴀɢᴇ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<i>ᴘʀᴇᴠɪᴇᴡ:</i>\n" + new_msg[:200],
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
 
 #===============================================================#
@@ -145,33 +152,37 @@ async def update_caption(client: Client, query: CallbackQuery):
     
     await query.answer()
     
-    msg = f"""<blockquote>**ᴜᴘᴅᴀᴛᴇ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:**</blockquote>
+    msg = f"""<b>ᴜᴘᴅᴀᴛᴇ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:</b>
 
-__sᴇɴᴅ ɴᴇᴡ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:__
+<i>sᴇɴᴅ ɴᴇᴡ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ:</i>
 
-**ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:**
-• `{{previouscaption}}` - Original caption
-• `{{filename}}` - File name
+<b>ᴀᴠᴀɪʟᴀʙʟᴇ ᴠᴀʀɪᴀʙʟᴇs:</b>
+• <code>{{previouscaption}}</code> - Original caption
+• <code>{{filename}}</code> - File name
 
-**ᴛɪᴍᴇᴏᴜᴛ:** 60 seconds
-**ꜰᴏʀᴍᴀᴛᴛɪɴɢ:** HTML/Markdown supported
-"""
+<b>ᴛɪᴍᴇᴏᴜᴛ:</b> 60 seconds
+<b>ꜰᴏʀᴍᴀᴛᴛɪɴɢ:</b> HTML/Markdown supported"""
     
     await query.message.edit_text(msg)
     
     try:
-        res = await client.listen(user_id=user_id, filters=filters.text, timeout=60)
+        res = await client.listen(query.message.chat.id, filters=filters.text, timeout=60)
         new_caption = res.text
         
         # Update in database
         await db.update_bot_setting('custom_caption', new_caption)
         
+        try:
+            await res.delete()
+        except:
+            pass
+        
         await query.message.edit_text(
-            "**✓ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!**\n\n__ᴘʀᴇᴠɪᴇᴡ:__\n" + new_caption[:200],
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>✓ ᴄᴜsᴛᴏᴍ ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b>\n\n<i>ᴘʀᴇᴠɪᴇᴡ:</i>\n" + new_caption[:200],
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
     except ListenerTimeout:
         await query.message.edit_text(
-            "**⏰ ᴛɪᴍᴇᴏᴜᴛ!**",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', 'settings_messages')]])
+            "<b>⏰ ᴛɪᴍᴇᴏᴜᴛ!</b>",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('‹ ʙᴀᴄᴋ', callback_data='settings_messages'), InlineKeyboardButton('✗ ᴄʟᴏsᴇ', callback_data='close')]])
         )
