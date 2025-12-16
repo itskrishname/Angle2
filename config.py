@@ -10,7 +10,7 @@ TG_BOT_TOKEN = os.environ.get("TG_BOT_TOKEN", "8417356865:AAHV1GEeeT7Gq9tVNrANRv
 APP_ID = int(os.environ.get("APP_ID", "27570787")) 
 API_HASH = os.environ.get("API_HASH", "f5e4d37759af94d4efc2dfb58b30af39") 
 #--------------------------------------------
-LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "-1001234567890"))
+LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "-1003318348880"))
 CHANNEL_ID = int(os.environ.get("CHANNEL_ID", "-1003249797203")) 
 OWNER = os.environ.get("OWNER", "Yae_N_Miko")
 OWNER_ID = int(os.environ.get("OWNER_ID", "8136381258"))
