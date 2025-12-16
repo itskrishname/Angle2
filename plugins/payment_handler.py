@@ -390,17 +390,28 @@ async def approve_payment(client: Client, callback_query: CallbackQuery):
         except Exception as e:
             print(f"[ERROR] Failed to send log: {e}")
         
-        # Update owner message (ORIGINAL FORMAT)
+        # ✅ FIX 3: Update owner message with error handling
         try:
             await callback_query.message.edit_text(
                 f"{callback_query.message.text}\n\n"
                 f"✅ <b>sᴛᴀᴛᴜs: ᴀᴘᴘʀᴏᴠᴇᴅ</b>\n"
                 f"<b>ᴘʟᴀɴ:</b> {plan_name}\n"
                 f"<b>ᴜsᴇʀ:</b> {callback_query.from_user.mention}\n"
-                f"<b>ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴛɪᴠᴇ ᴜɴᴛɪʟ:</b> {expiry}"
+                f"<b>ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴛɪᴠᴇ ᴜɴᴛɪʟ:</b> {expiry}",
+                reply_markup=None  # ✅ Remove buttons
             )
-        except:
-            pass
+        except Exception as e:
+            print(f"[ERROR] Failed to update owner message: {e}")
+            # ✅ Fallback: Send new message if edit fails
+            try:
+                await callback_query.message.reply_text(
+                    f"✅ <b>ᴘᴀʏᴍᴇɴᴛ ᴀᴘᴘʀᴏᴠᴇᴅ</b>\n\n"
+                    f"<b>ᴘʟᴀɴ:</b> {plan_name}\n"
+                    f"<b>ᴜsᴇʀ ɪᴅ:</b> <code>{user_id}</code>\n"
+                    f"<b>ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴛɪᴠᴇ ᴜɴᴛɪʟ:</b> {expiry}"
+                )
+            except:
+                pass
         
         await callback_query.answer("✅ ᴘᴀʏᴍᴇɴᴛ ᴀᴘᴘʀᴏᴠᴇᴅ!", show_alert=True)
         
@@ -441,15 +452,24 @@ async def reject_payment(client: Client, callback_query: CallbackQuery):
     except Exception as e:
         print(f"[ERROR] Failed to notify user {user_id}: {e}")
     
-    # Update owner message
+    # ✅ FIX 4: Update owner message with error handling
     try:
         await callback_query.message.edit_text(
             f"{callback_query.message.text}\n\n"
             f"❌ <b>sᴛᴀᴛᴜs: ʀᴇᴊᴇᴄᴛᴇᴅ</b>\n"
-            f"<b>ʀᴇᴊᴇᴄᴛᴇᴅ ʙʏ:</b> {callback_query.from_user.mention}"
+            f"<b>ʀᴇᴊᴇᴄᴛᴇᴅ ʙʏ:</b> {callback_query.from_user.mention}",
+            reply_markup=None  # ✅ Remove buttons
         )
-    except:
-        pass
+    except Exception as e:
+        print(f"[ERROR] Failed to update rejection message: {e}")
+        # ✅ Fallback: Send new message
+        try:
+            await callback_query.message.reply_text(
+                f"❌ <b>ᴘᴀʏᴍᴇɴᴛ ʀᴇᴊᴇᴄᴛᴇᴅ</b>\n\n"
+                f"<b>ᴜsᴇʀ ɪᴅ:</b> <code>{user_id}</code>"
+            )
+        except:
+            pass
     
     await callback_query.answer("❌ ᴘᴀʏᴍᴇɴᴛ ʀᴇᴊᴇᴄᴛᴇᴅ!", show_alert=True)
     
