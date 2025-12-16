@@ -4,8 +4,8 @@ from pyrogram.errors import MessageNotModified
 from bot import Bot
 from config import OWNER_ID, LOG_CHANNEL
 from database.database import db
-from database.db_premium import add_premium
-from database.premium_database import add_super_premium
+from database.db_premium import add_premium, is_premium_user
+from database.premium_database import add_super_premium, is_super_premium_user
 import qrcode
 from io import BytesIO
 import time
@@ -304,37 +304,66 @@ async def handle_voucher_card_code(client: Client, message: Message, state: dict
 
 # ============== OWNER APPROVAL/REJECTION ==============
 
-@Bot.on_callback_query(filters.regex(r"approve_(\d+)_(normal|super)_(\d+)_(\d+)(_gift|_voucher)?"), group=-1)
+@Bot.on_callback_query(filters.regex(r"^approve_"))
 async def approve_payment(client: Client, callback_query: CallbackQuery):
     """Owner approves payment"""
+    
+    # ✅ DEBUG LOG
+    print(f"[CALLBACK] Received: {callback_query.data}")
+    print(f"[CALLBACK] From user: {callback_query.from_user.id}")
+    print(f"[CALLBACK] OWNER_ID: {OWNER_ID}")
+    
     if callback_query.from_user.id != OWNER_ID:
+        print(f"[CALLBACK] Unauthorized access attempt")
         return await callback_query.answer("ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀᴜᴛʜᴏʀɪᴢᴇᴅ!", show_alert=True)
     
+    # Answer immediately to remove loading state
+    await callback_query.answer("Processing payment...", show_alert=False)
+    
     # Extract data
-    parts = callback_query.data.split("_")
-    user_id = int(parts[1])
-    plan_type = parts[2]
-    days = int(parts[3])
-    amount = int(parts[4])
-    
-    # Determine payment method
-    payment_mode = "UPI"
-    if len(parts) > 5:
-        if parts[5] == "gift":
-            payment_mode = "Amazon Gift Card"
-        elif parts[5] == "voucher":
-            payment_mode = "Amazon Voucher Card"
-    
-    print(f"[APPROVE] User: {user_id}, Plan: {plan_type}, Days: {days}, Amount: {amount}, Mode: {payment_mode}")
+    try:
+        parts = callback_query.data.split("_")
+        print(f"[CALLBACK] Parts: {parts}")
+        
+        user_id = int(parts[1])
+        plan_type = parts[2]
+        days = int(parts[3])
+        amount = int(parts[4])
+        
+        # Determine payment method
+        payment_mode = "UPI"
+        if len(parts) > 5:
+            if parts[5] == "gift":
+                payment_mode = "Amazon Gift Card"
+            elif parts[5] == "voucher":
+                payment_mode = "Amazon Voucher Card"
+        
+        print(f"[APPROVE] User: {user_id}, Plan: {plan_type}, Days: {days}, Amount: {amount}, Mode: {payment_mode}")
+        
+    except Exception as e:
+        print(f"[ERROR] Failed to parse callback data: {e}")
+        import traceback
+        traceback.print_exc()
+        await callback_query.message.reply_text(f"❌ Error parsing data: {e}")
+        return
     
     # Add premium based on type
     try:
         if plan_type == "normal":
             print(f"[APPROVE] Adding normal premium...")
             expiry = await add_premium(user_id, days, 'd')
+            
+            # ✅ Verify if added
+            is_added = await is_premium_user(user_id)
+            print(f"[APPROVE] User {user_id} premium status: {is_added}")
+            
         else:
             print(f"[APPROVE] Adding super premium...")
             expiry = await add_super_premium(user_id, days, 'd')
+            
+            # ✅ Verify if added
+            is_added = await is_super_premium_user(user_id)
+            print(f"[APPROVE] User {user_id} super premium status: {is_added}")
         
         print(f"[APPROVE] Premium added successfully! Expiry: {expiry}")
         
@@ -360,7 +389,7 @@ async def approve_payment(client: Client, callback_query: CallbackQuery):
         except Exception as e:
             print(f"[ERROR] Failed to notify user {user_id}: {e}")
         
-        # Send to log channel with CORRECT PAYMENT MODE
+        # Send to log channel
         try:
             bot_username = (await client.get_me()).username
             
@@ -389,8 +418,10 @@ async def approve_payment(client: Client, callback_query: CallbackQuery):
             print(f"[APPROVE] Log channel notification sent with payment mode: {payment_mode}")
         except Exception as e:
             print(f"[ERROR] Failed to send log: {e}")
+            import traceback
+            traceback.print_exc()
         
-        # ✅ FIX 3: Update owner message with error handling
+        # Update owner message
         try:
             await callback_query.message.edit_text(
                 f"{callback_query.message.text}\n\n"
@@ -398,11 +429,12 @@ async def approve_payment(client: Client, callback_query: CallbackQuery):
                 f"<b>ᴘʟᴀɴ:</b> {plan_name}\n"
                 f"<b>ᴜsᴇʀ:</b> {callback_query.from_user.mention}\n"
                 f"<b>ᴘʀᴇᴍɪᴜᴍ ᴀᴄᴛɪᴠᴇ ᴜɴᴛɪʟ:</b> {expiry}",
-                reply_markup=None  # ✅ Remove buttons
+                reply_markup=None
             )
+            print(f"[APPROVE] Owner message updated")
         except Exception as e:
             print(f"[ERROR] Failed to update owner message: {e}")
-            # ✅ Fallback: Send new message if edit fails
+            # Fallback: Send new message
             try:
                 await callback_query.message.reply_text(
                     f"✅ <b>ᴘᴀʏᴍᴇɴᴛ ᴀᴘᴘʀᴏᴠᴇᴅ</b>\n\n"
@@ -413,27 +445,35 @@ async def approve_payment(client: Client, callback_query: CallbackQuery):
             except:
                 pass
         
-        await callback_query.answer("✅ ᴘᴀʏᴍᴇɴᴛ ᴀᴘᴘʀᴏᴠᴇᴅ!", show_alert=True)
-        
-        # STOP PROPAGATION
-        raise StopPropagation
-        
-    except StopPropagation:
-        raise
     except Exception as e:
         print(f"[ERROR] Failed to approve payment: {e}")
         import traceback
         traceback.print_exc()
-        await callback_query.answer(f"❌ ᴇʀʀᴏʀ: {str(e)}", show_alert=True)
+        await callback_query.message.reply_text(f"❌ ᴇʀʀᴏʀ: {str(e)}")
 
 
-@Bot.on_callback_query(filters.regex(r"reject_(\d+)"), group=-1)
+@Bot.on_callback_query(filters.regex(r"^reject_"))
 async def reject_payment(client: Client, callback_query: CallbackQuery):
     """Owner rejects payment"""
+    
+    print(f"[CALLBACK] Reject received: {callback_query.data}")
+    print(f"[CALLBACK] From user: {callback_query.from_user.id}")
+    print(f"[CALLBACK] OWNER_ID: {OWNER_ID}")
+    
     if callback_query.from_user.id != OWNER_ID:
+        print(f"[CALLBACK] Unauthorized rejection attempt")
         return await callback_query.answer("ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀᴜᴛʜᴏʀɪᴢᴇᴅ!", show_alert=True)
     
-    user_id = int(callback_query.data.split("_")[1])
+    await callback_query.answer("Rejecting payment...", show_alert=False)
+    
+    try:
+        user_id = int(callback_query.data.split("_")[1])
+        print(f"[REJECT] User: {user_id}")
+    except Exception as e:
+        print(f"[ERROR] Failed to parse reject data: {e}")
+        import traceback
+        traceback.print_exc()
+        return
     
     # Notify user
     try:
@@ -449,20 +489,23 @@ async def reject_payment(client: Client, callback_query: CallbackQuery):
                 ]
             ])
         )
+        print(f"[REJECT] User notification sent")
     except Exception as e:
         print(f"[ERROR] Failed to notify user {user_id}: {e}")
+        import traceback
+        traceback.print_exc()
     
-    # ✅ FIX 4: Update owner message with error handling
+    # Update owner message
     try:
         await callback_query.message.edit_text(
             f"{callback_query.message.text}\n\n"
             f"❌ <b>sᴛᴀᴛᴜs: ʀᴇᴊᴇᴄᴛᴇᴅ</b>\n"
             f"<b>ʀᴇᴊᴇᴄᴛᴇᴅ ʙʏ:</b> {callback_query.from_user.mention}",
-            reply_markup=None  # ✅ Remove buttons
+            reply_markup=None
         )
+        print(f"[REJECT] Owner message updated")
     except Exception as e:
         print(f"[ERROR] Failed to update rejection message: {e}")
-        # ✅ Fallback: Send new message
         try:
             await callback_query.message.reply_text(
                 f"❌ <b>ᴘᴀʏᴍᴇɴᴛ ʀᴇᴊᴇᴄᴛᴇᴅ</b>\n\n"
@@ -470,8 +513,3 @@ async def reject_payment(client: Client, callback_query: CallbackQuery):
             )
         except:
             pass
-    
-    await callback_query.answer("❌ ᴘᴀʏᴍᴇɴᴛ ʀᴇᴊᴇᴄᴛᴇᴅ!", show_alert=True)
-    
-    # STOP PROPAGATION
-    raise StopPropagation
