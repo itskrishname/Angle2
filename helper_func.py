@@ -72,12 +72,19 @@ async def encode(string):
     base64_string = (base64_bytes.decode("ascii")).strip("=")
     return base64_string
 
+
+# ✅ FIX 1: Changed decode from 'ascii' to 'utf-8'
 async def decode(base64_string):
-    base64_string = base64_string.strip("=")
-    base64_bytes = (base64_string + "=" * (-len(base64_string) % 4)).encode("ascii")
-    string_bytes = base64.urlsafe_b64decode(base64_bytes) 
-    string = string_bytes.decode("ascii")
-    return string
+    try:
+        base64_string = base64_string.strip("=")
+        base64_bytes = (base64_string + "=" * (-len(base64_string) % 4)).encode("ascii")
+        string_bytes = base64.urlsafe_b64decode(base64_bytes) 
+        string = string_bytes.decode("utf-8")  # ✅ Changed from 'ascii' to 'utf-8'
+        return string
+    except Exception as e:
+        print(f"[DECODE ERROR] {e}")
+        return None
+
 
 async def get_messages(client, message_ids):
     messages = []
@@ -100,6 +107,7 @@ async def get_messages(client, message_ids):
         total_messages += len(temb_ids)
         messages.extend(msgs)
     return messages
+
 
 async def get_message_id(client, message):
     if message.forward_from_chat:
@@ -158,10 +166,16 @@ def get_exp_time(seconds):
     return result
 
 
+# ✅ FIX 2: Added error handling for shortlink
 async def get_shortlink(url, api, link):
-    shortzy = Shortzy(api_key=api, base_site=url)
-    link = await shortzy.convert(link)
-    return link
+    try:
+        shortzy = Shortzy(api_key=api, base_site=url)
+        link = await shortzy.convert(link)
+        return link
+    except Exception as e:
+        print(f"[SHORTLINK ERROR] {e}")
+        # Return original link if shortlink fails
+        return link
 
 
 subscribed = filters.create(is_subscribed)
