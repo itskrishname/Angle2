@@ -19,7 +19,6 @@ async def check_admin(filter, client, update):
         user_id = update.from_user.id       
         return any([user_id == OWNER_ID, await db.admin_exist(user_id)])
     except Exception as e:
-        print(f"! Exception in check_admin: {e}")
         return False
 
 
@@ -62,7 +61,6 @@ async def is_sub(client, user_id, channel_id):
         return False
 
     except Exception as e:
-        print(f"[!] Error in is_sub(): {e}")
         return False
 
 
@@ -73,16 +71,14 @@ async def encode(string):
     return base64_string
 
 
-# ✅ FIX 1: Changed decode from 'ascii' to 'utf-8'
 async def decode(base64_string):
     try:
         base64_string = base64_string.strip("=")
         base64_bytes = (base64_string + "=" * (-len(base64_string) % 4)).encode("ascii")
         string_bytes = base64.urlsafe_b64decode(base64_bytes) 
-        string = string_bytes.decode("utf-8")  # ✅ Changed from 'ascii' to 'utf-8'
+        string = string_bytes.decode("utf-8")
         return string
     except Exception as e:
-        print(f"[DECODE ERROR] {e}")
         return None
 
 
@@ -166,15 +162,26 @@ def get_exp_time(seconds):
     return result
 
 
-# ✅ FIX 2: Added error handling for shortlink
 async def get_shortlink(url, api, link):
+    """
+    Generate shortlink with fallback to original link
+    """
+    # Check if shortlink is configured
+    if not url or not api or not url.strip() or not api.strip():
+        return link
+    
     try:
         shortzy = Shortzy(api_key=api, base_site=url)
-        link = await shortzy.convert(link)
-        return link
+        short_link = await shortzy.convert(link)
+        
+        # Verify shortlink is valid
+        if short_link and short_link.startswith('http'):
+            return short_link
+        else:
+            return link
+            
     except Exception as e:
-        print(f"[SHORTLINK ERROR] {e}")
-        # Return original link if shortlink fails
+        # Fallback to original link on any error
         return link
 
 
