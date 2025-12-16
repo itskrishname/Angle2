@@ -77,13 +77,21 @@ async def start_command(client: Client, message: Message):
 
     text = message.text
     if len(text) > 7:
+        # ✅ FIX: Check for premium deep link FIRST
+        try:
+            deep_link = text.split()[1]
+            if deep_link == "premium":
+                return await show_premium_plans(client, message)
+        except:
+            pass
+        
         verify_status = await db.get_verify_status(id)
 
         # ✅ Check if user is admin/owner
         admin_ids = await db.get_all_admins()
         is_admin = user_id == OWNER_ID or user_id in admin_ids
 
-        if SHORTLINK_URL or SHORTLINK_API:
+        if SHORTLINK_URL and SHORTLINK_API:
             if verify_status['is_verified'] and VERIFY_EXPIRE < (time.time() - verify_status['verified_time']):
                 await db.update_verify_status(user_id, is_verified=False)
 
@@ -103,7 +111,14 @@ async def start_command(client: Client, message: Message):
             if not verify_status['is_verified'] and not (is_premium or is_super_premium or is_admin):
                 token = ''.join(random.choices(rohit.ascii_letters + rohit.digits, k=10))
                 await db.update_verify_status(id, verify_token=token, link="")
-                link = await get_shortlink(SHORTLINK_URL, SHORTLINK_API, f'https://telegram.dog/{client.username}?start=verify_{token}')
+                
+                # ✅ Try to get shortlink, fallback to direct link
+                try:
+                    link = await get_shortlink(SHORTLINK_URL, SHORTLINK_API, f'https://telegram.dog/{client.username}?start=verify_{token}')
+                except Exception as e:
+                    # Fallback to direct link if shortlink fails
+                    link = f'https://telegram.dog/{client.username}?start=verify_{token}'
+                
                 btn = [
                     [InlineKeyboardButton("• ᴏᴘᴇɴ ʟɪɴᴋ •", url=link),
                      InlineKeyboardButton("• ᴛᴜᴛᴏʀɪᴀʟ •", url=TUT_VID)],
@@ -111,7 +126,7 @@ async def start_command(client: Client, message: Message):
                 ]
                 return await message.reply_photo(
                     photo=VERIFY_PIC,
-                    caption=f"𝗬𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝗵𝗮𝘀 𝗲𝘅𝗽𝗶𝗿𝗲𝗱. 𝗣𝗹𝗲𝗮𝘀𝗲 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝘆𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝘁𝗼 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗲..\n\n<b>Tᴏᴋᴇɴ Tɪᴍᴇᴏᴜᴛ:</b> {get_exp_time(VERIFY_EXPIRE)}\n\n<b>ᴡʜᴀᴛ ɪs ᴛʜᴇ ᴛᴏᴋᴇɴ??</b>\n\nᴛʜɪs ɪs ᴀɴ ᴀᴅs ᴛᴏᴋᴇɴ. ᴘᴀssɪɴɢ ᴏɴᴇ ᴀᴅ ᴀʟʟᴏᴡs ʏᴏᴜ ᴛᴏ ᴜsᴇ ᴛʜᴇ ʙᴏᴛ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)} ᴜɴᴛɪʟ ᴛʜᴇ ᴛᴏᴋᴇɴ ᴇxᴘɪʀᴇs.",
+                    caption=f"𝗬𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝗵𝗮𝘀 𝗲𝘅𝗽𝗶𝗿𝗲𝗱. 𝗣𝗹𝗲𝗮𝘀𝗲 𝗿𝗲𝗳𝗿𝗲𝘀𝗵 𝘆𝗼𝘂𝗿 𝘁𝗼𝗸𝗲𝗻 𝘁𝗼 𝗰𝗼𝗻𝘁𝗶𝗻𝘂𝗲..\n\n<b>Tᴏᴋᴇɴ Tɪᴍᴇᴏᴜᴛ:</b> {get_exp_time(VERIFY_EXPIRE)}\n\n<b>ᴡʜᴀᴛ ɪs ᴛʜᴇ ᴛᴏᴋᴇɴ??</b>\n\nᴛʜɪs ɪs ᴀɴ ᴀᴅs ᴛᴏᴋᴇɴ. ᴘᴀssɪɴɢ ᴏɴᴇ ᴀᴅ ᴀʟʟᴏᴡs ʏᴏᴜ ᴛᴏ ᴜsᴇ ᴛʜɪs ʙᴏᴛ ғᴏʀ {get_exp_time(VERIFY_EXPIRE)} ᴛɪʟʟ ʏᴏᴜʀ ɴᴇxᴛ ᴠᴇʀɪғɪᴄᴀᴛɪᴏɴ.\n\n⚠️ ɴᴏᴛᴇ: ᴘʟᴇᴀsᴇ ᴏᴘᴇɴ ʟɪɴᴋ ɪɴ ᴄʜʀᴏᴍᴇ, ᴏʀ ʏᴏᴜʀ ᴅᴇғᴀᴜʟᴛ ʙʀᴏᴡsᴇʀ. ᴅᴏɴ'ᴛ ᴜsᴇ ᴛᴇʟᴇɢʀᴀᴍ ɪɴ-ᴀᴘᴘ ʙʀᴏᴡsᴇʀ.</b>",
                     reply_markup=InlineKeyboardMarkup(btn)
                 )
 
@@ -130,14 +145,12 @@ async def start_command(client: Client, message: Message):
                 end = int(int(argument[2]) / abs(client.db_channel.id))
                 ids = range(start, end + 1) if start <= end else list(range(start, end - 1, -1))
             except Exception as e:
-                print(f"Error decoding IDs: {e}")
                 return
 
         elif len(argument) == 2:
             try:
                 ids = [int(int(argument[1]) / abs(client.db_channel.id))]
             except Exception as e:
-                print(f"Error decoding ID: {e}")
                 return
 
         temp_msg = await message.reply("<b>Please wait...</b>")
@@ -145,7 +158,6 @@ async def start_command(client: Client, message: Message):
             messages = await get_messages(client, ids)
         except Exception as e:
             await message.reply_text("Something went wrong!")
-            print(f"Error getting messages: {e}")
             return
         finally:
             await temp_msg.delete()
@@ -203,7 +215,6 @@ async def start_command(client: Client, message: Message):
                 )
                 codeflix_msgs.append(copied_msg)
             except Exception as e:
-                print(f"Failed to send message: {e}")
                 pass
 
         if FILE_AUTO_DELETE > 0:
@@ -218,7 +229,7 @@ async def start_command(client: Client, message: Message):
                     try:    
                         await snt_msg.delete()  
                     except Exception as e:
-                        print(f"Error deleting message {snt_msg.id}: {e}")
+                        pass
 
             try:
                 reload_url = (
@@ -235,7 +246,7 @@ async def start_command(client: Client, message: Message):
                     reply_markup=keyboard
                 )
             except Exception as e:
-                print(f"Error updating notification with 'Get File Again' button: {e}")
+                pass
     else:
         premium_badge = ""
         if is_super_premium:
@@ -301,61 +312,43 @@ async def not_joined(client: Client, message: Message):
 
             if not await is_sub(client, user_id, chat_id):
                 try:
-                    if chat_id in chat_data_cache:
-                        data = chat_data_cache[chat_id]
-                    else:
-                        data = await client.get_chat(chat_id)
-                        chat_data_cache[chat_id] = data
-
-                    name = data.title
-
-                    if chat_id in invite_links_cache:
-                        link = invite_links_cache[chat_id]
-                    else:
-                        if mode == "on" and not data.username:
-                            invite = await client.create_chat_invite_link(
-                                chat_id=chat_id,
-                                creates_join_request=True
-                            )
-                            link = invite.invite_link
+                    chat = await client.get_chat(chat_id)
+                    
+                    if mode == "on":
+                        if chat_id not in invite_links_cache:
+                            invite_link = await client.create_chat_invite_link(chat_id)
+                            invite_links_cache[chat_id] = invite_link.invite_link
                         else:
-                            if data.username:
-                                link = f"https://t.me/{data.username}"
-                            else:
-                                invite = await client.create_chat_invite_link(chat_id=chat_id)
-                                link = invite.invite_link
+                            invite_link_str = invite_links_cache[chat_id]
                         
-                        invite_links_cache[chat_id] = link
-
-                    buttons.append([InlineKeyboardButton(text=name, url=link)])
+                        buttons.append(
+                            [InlineKeyboardButton(f"Request {total}", url=f"{invite_link_str}")]
+                        )
+                    else:
+                        if chat.username:
+                            invite_link = f"https://t.me/{chat.username}"
+                        else:
+                            if chat_id not in invite_links_cache:
+                                invite_link_obj = await client.export_chat_invite_link(chat_id)
+                                invite_links_cache[chat_id] = invite_link_obj
+                            else:
+                                invite_link = invite_links_cache[chat_id]
+                        
+                        buttons.append(
+                            [InlineKeyboardButton(f"Join {total}", url=f"{invite_link}")]
+                        )
                     count += 1
-                    await temp.edit(f"<b>{'! ' * count}</b>")
-
                 except Exception as e:
-                    print(f"Error with chat {chat_id}: {e}")
-                    return await temp.edit(
-                        f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
-                        f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
-                    )
+                    continue
 
-        try:
-            buttons.append([
-                InlineKeyboardButton(
-                    text='♻️ Tʀʏ Aɢᴀɪɴ',
-                    url=f"https://t.me/{client.username}?start={message.command[1]}"
-                )
-            ])
-        except IndexError:
-            pass
+        if count == 0:
+            await temp.delete()
+            return
 
-        # Load force pic from database if set
-        settings_data = await db.get_bot_settings()
-        force_pic_db = settings_data.get('force_pic', 'ɴᴏᴛ sᴇᴛ')
-        force_pic = force_pic_db if force_pic_db != 'ɴᴏᴛ sᴇᴛ' else FORCE_PIC
+        buttons.append([InlineKeyboardButton("Reload", callback_data="recheck")])
 
-        await message.reply_photo(
-            photo=force_pic,
-            caption=FORCE_MSG.format(
+        await temp.edit(
+            text=FORCE_MSG.format(
                 first=message.from_user.first_name,
                 last=message.from_user.last_name,
                 username=None if not message.from_user.username else '@' + message.from_user.username,
@@ -364,12 +357,56 @@ async def not_joined(client: Client, message: Message):
             ),
             reply_markup=InlineKeyboardMarkup(buttons)
         )
-
+    except Exception as e:
         await temp.delete()
 
-    except Exception as e:
-        print(f"Final Error: {e}")
-        await temp.edit(
-            f"<b><i>! Eʀʀᴏʀ, Cᴏɴᴛᴀᴄᴛ ᴅᴇᴠᴇʟᴏᴘᴇʀ ᴛᴏ sᴏʟᴠᴇ ᴛʜᴇ ɪssᴜᴇs @rohit_1888</i></b>\n"
-            f"<blockquote expandable><b>Rᴇᴀsᴏɴ:</b> {e}</blockquote>"
-        )
+
+async def show_premium_plans(client: Client, message: Message):
+    """Show premium plans when user clicks buy premium"""
+    
+    user_id = message.from_user.id
+    
+    # Check current plan
+    is_premium = await is_premium_user(user_id)
+    is_super_premium = await is_super_premium_user(user_id)
+    
+    if is_super_premium:
+        plan_status = await check_super_premium_plan(user_id)
+        status_text = f"\n\n<b>ʏᴏᴜʀ ᴄᴜʀʀᴇɴᴛ ᴘʟᴀɴ:</b>\n{plan_status}"
+    elif is_premium:
+        plan_status = await check_user_plan(user_id)
+        status_text = f"\n\n<b>ʏᴏᴜʀ ᴄᴜʀʀᴇɴᴛ ᴘʟᴀɴ:</b>\n{plan_status}"
+    else:
+        status_text = ""
+    
+    premium_text = f"""
+<b>💎 ᴘʀᴇᴍɪᴜᴍ ᴘʟᴀɴs</b>
+
+<b>📦 ɴᴏʀᴍᴀʟ ᴘʀᴇᴍɪᴜᴍ:</b>
+• 7 ᴅᴀʏs - ₹50
+• 14 ᴅᴀʏs - ₹89
+• 30 ᴅᴀʏs - ₹150
+
+<b>🌟 sᴜᴘᴇʀ ᴘʀᴇᴍɪᴜᴍ:</b>
+• 7 ᴅᴀʏs - ₹100
+• 14 ᴅᴀʏs - ₹179
+• 30 ᴅᴀʏs - ₹300
+
+<b>ʙᴇɴᴇғɪᴛs:</b>
+⭐ ɴᴏ ᴠᴇʀɪғɪᴄᴀᴛɪᴏɴ
+⭐ ᴅɪʀᴇᴄᴛ ғɪʟᴇs
+⭐ ᴘʀɪᴏʀɪᴛʏ sᴜᴘᴘᴏʀᴛ
+🌟 ɴᴏ ᴘʀᴏᴛᴇᴄᴛᴇᴅ ᴄᴏɴᴛᴇɴᴛ (sᴜᴘᴇʀ ᴘʀᴇᴍɪᴜᴍ ᴏɴʟʏ){status_text}
+
+<b>sᴇʟᴇᴄᴛ ʏᴏᴜʀ ᴘʟᴀɴ:</b>
+"""
+    
+    buttons = InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton("📦 ɴᴏʀᴍᴀʟ", callback_data="plan_normal"),
+            InlineKeyboardButton("🌟 sᴜᴘᴇʀ", callback_data="plan_super")
+        ],
+        [InlineKeyboardButton("« ʙᴀᴄᴋ", callback_data="close")]
+    ])
+    
+    await message.reply_text(premium_text, reply_markup=buttons)
