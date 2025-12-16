@@ -205,7 +205,7 @@ async def start_command(client: Client, message: Message):
                 )
                 codeflix_msgs.append(copied_msg)
             except FloodWait as e:
-                await asyncio.sleep(e.x)
+                await asyncio.sleep(e.value)
                 copied_msg = await msg.copy(
                     chat_id=message.from_user.id, 
                     caption=caption, 

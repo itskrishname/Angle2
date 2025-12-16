@@ -79,7 +79,7 @@ class Bot(Client):
 
         self.set_parse_mode(ParseMode.HTML)
         self.LOGGER(__name__).info(f"Bot Running..!\n\nCreated by \nhttps://t.me/weebs_support")
-        self.LOGGER(__name__).info(f"""       
+        self.LOGGER(__name__).info(r"""
 
 
   ___ ___  ___  ___ ___ _    _____  _____  ___ _____ ___ 
@@ -92,7 +92,7 @@ class Bot(Client):
 
         self.set_parse_mode(ParseMode.HTML)
         self.username = usr_bot_me.username
-        self.LOGGER(__name__).info(f"Bot Running..! Made by @Codeflix_Bots")
+        self.LOGGER(__name__).info(r"Bot Running..! Made by @Codeflix_Bots")
         self.LOGGER(__name__).info(f"🌟 Super Premium Feature: ENABLED")   
 
         # Start Web Server
@@ -135,4 +135,3 @@ class Bot(Client):
             self.LOGGER(__name__).info("Shutting down...")
         finally:
             loop.run_until_complete(self.stop())
-
